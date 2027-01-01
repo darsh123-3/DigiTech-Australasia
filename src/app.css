@@ -375,7 +375,7 @@
 .hero-title i { display: block; overflow: clip; padding-bottom: 0.16em; margin-bottom: -0.16em; padding-left: 0.04em; margin-left: -0.04em; font-style: normal; }
 .hero-title b { display: block; font-weight: inherit; }
 
-@media (max-width: 63.99rem) { .hero-body { grid-template-rows: auto minmax(17rem, 1fr) !important; } .hero { min-height: clamp(27rem, 100svh - 9rem, 56rem); } }
+@media (max-width: 63.99rem) { .hero { min-height: clamp(27rem, 100svh - 9rem, 56rem); } }
 
 /* The product, standing in the place it works in. */
 .figures { position: relative; min-width: 0; }
@@ -420,10 +420,15 @@
 /* Stacked, the chain starts under the buttons, so it comes out of a soft edge there. */
 @media (max-width: 63.99rem) { .hangs .figure-link { mask-image: linear-gradient(transparent, #000 1.6rem); } }
 @media (max-width: 39.99rem) {
-  .hero-body { grid-template-rows: auto minmax(23rem, 1fr); }
+  .hero-body { grid-template-rows: auto minmax(21rem, 1fr); padding-top: 1.2rem; }
+  /* Products rise into the free space beside the button, so they are as large as a phone allows. */
+  .figures { margin-top: -3.9rem; }
+  .figure-img { height: var(--pby, 100%); }
+  .foot { left: var(--pfx, var(--fx, 50%)); width: var(--pfw, var(--fw, 60%)); }
+  .hangs .figure-img { height: 88%; }
   .hero-keys { right: 50%; transform: translateX(50%); }
-  .figure-in { bottom: 6.6rem; }
-  .hangs .figure-in { bottom: 6.8rem; }
+  .figure-in { top: 0; bottom: 6.5rem; }
+  .hangs .figure-in { left: 36%; bottom: 6.6rem; }
   .plate { bottom: 3.5rem; }
   .aside .plate { right: 0; }
 }

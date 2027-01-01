@@ -6,13 +6,13 @@ import { Picture } from "~/components/ProductImage";
 import { brand } from "~/config/brand";
 
 /** A place with a product standing in it. by: its height, foot: where it touches the ground, side: it stands to the right. */
-type Scene = { word: string; name: string; does: string; to: string; photo: PhotoName; tall?: PhotoName; at?: string; image: string; hang?: boolean; side?: boolean; by?: string; foot?: [x: string, wide: string] };
+type Scene = { word: string; name: string; does: string; to: string; photo: PhotoName; tall?: PhotoName; at?: string; image: string; hang?: boolean; side?: boolean; by?: string; foot?: [x: string, wide: string]; /** The same on a phone, where a product may take the whole width. */ phone?: { by: string; foot?: [x: string, wide: string] } };
 const scenes: Scene[] = [
   { word: "Belt", name: "Belt Weigher", does: "Weighs while the belt runs", to: "/products/belt-weighers", image: "belt-weighers", photo: "silos", at: "object-[80%_100%]", by: "64%", foot: ["50%", "92%"] },
-  { word: "Irrigation", name: "Pulse Solenoid Valve", does: "One pulse, then no power", to: "/products/solenoid-valve", image: "solenoid-valve-close", photo: "irrigator-wheels", at: "object-[81%_69%]", by: "54%", foot: ["76%", "46%"], side: true },
+  { word: "Irrigation", name: "Pulse Solenoid Valve", does: "One pulse, then no power", to: "/products/solenoid-valve", image: "solenoid-valve-close", photo: "irrigator-wheels", at: "object-[81%_69%]", by: "54%", foot: ["76%", "46%"], side: true, phone: { by: "82%", foot: ["64%", "70%"] } },
   { word: "Hook", name: "Crane Scale", does: "Reads the load as it hangs", to: "/products/crane-scales", image: "crane-scales", photo: "conveyor", at: "object-[50%_12%]", hang: true },
   { word: "Soil", name: "4G Soil Sensor", does: "Five soil readings on your phone", to: "/products/4g-soil-sensor", image: "4g-soil-sensor-close", by: "76%", foot: ["50%", "88%"], photo: "paddock", tall: "paddock-tall", at: "object-[50%_75%]" },
-  { word: "Pack", name: "Online Checkweigher", does: "Checks every pack in motion", to: "/products/online-checkweighers", image: "online-checkweighers", photo: "sorting", at: "object-[50%_88%]", by: "88%", foot: ["50%", "74%"] },
+  { word: "Pack", name: "Online Checkweigher", does: "Checks every pack in motion", to: "/products/online-checkweighers", image: "online-checkweighers", photo: "sorting", at: "object-[50%_88%]", by: "88%", foot: ["50%", "74%"], phone: { by: "103%", foot: ["50%", "78%"] } },
 ];
 
 /**
@@ -90,7 +90,7 @@ export function Hero() {
           {scenes.map((s, i) => {
             if (i > 0 && !rest) return null;
             const picture = <Picture name={s.image} alt="" priority={i === 0} sizes="(min-width: 64rem) 44vw, 92vw" className="figure-img" />;
-            return <div key={s.word} className={`figure ${s.hang ? "hangs" : s.side ? "aside" : ""} ${state(i)}`} inert={i !== on} style={{ "--by": s.by, "--fx": s.foot?.[0], "--fw": s.foot?.[1] } as CSSProperties}>
+            return <div key={s.word} className={`figure ${s.hang ? "hangs" : s.side ? "aside" : ""} ${state(i)}`} inert={i !== on} style={{ "--by": s.by, "--fx": s.foot?.[0], "--fw": s.foot?.[1], "--pby": s.phone?.by, "--pfx": s.phone?.foot?.[0], "--pfw": s.phone?.foot?.[1] } as CSSProperties}>
               <Link to={s.to} className="figure-link">
                 <span className="figure-in">
                   {s.hang
