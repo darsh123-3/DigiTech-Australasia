@@ -370,15 +370,12 @@
   .hero-body { grid-template: minmax(0, 1fr) / minmax(0, 1.12fr) minmax(0, 1fr); gap: 1rem; padding-top: clamp(1.1rem, 3.4vh, 2.5rem); }
   .hero-words { padding-bottom: clamp(1rem, 2.6vh, 2rem); }
 }
-.hero-title { font-size: clamp(2.55rem, 11.4vw, 4.6rem); font-weight: 700; font-stretch: 124%; line-height: 0.94; letter-spacing: -0.052em; }
+.hero-title { font-size: clamp(2rem, 11.4vw, 4.6rem); font-weight: 700; font-stretch: 124%; line-height: 0.94; letter-spacing: -0.052em; }
 @media (min-width: 64rem) { .hero-title { font-size: min(6.1vw, 14.6vh, 7.4rem); } }
 .hero-title i { display: block; overflow: clip; padding-bottom: 0.16em; margin-bottom: -0.16em; padding-left: 0.04em; margin-left: -0.04em; font-style: normal; }
 .hero-title b { display: block; font-weight: inherit; }
 
-/* On phones, the two quickest ways to reach us. */
-@media (max-width: 63.99rem) { .quick { display: grid; } .hero-body { grid-template-rows: auto minmax(17rem, 1fr) !important; } .hero { min-height: clamp(27rem, 100svh - 9rem, 56rem); } }
-.quick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; max-width: 28rem; padding-bottom: 4px; }
-.quick .btn { padding-inline: 0.5rem; }
+@media (max-width: 63.99rem) { .hero-body { grid-template-rows: auto minmax(17rem, 1fr) !important; } .hero { min-height: clamp(27rem, 100svh - 9rem, 56rem); } }
 
 /* The product, standing in the place it works in. */
 .figures { position: relative; min-width: 0; }

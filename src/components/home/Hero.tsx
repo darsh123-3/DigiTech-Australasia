@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
 import { Link } from "react-router";
-import { ArrowIcon, DownIcon, PauseIcon, PhoneIcon, PlayIcon, WhatsAppIcon } from "~/components/icons";
+import { ArrowIcon, DownIcon, PauseIcon, PlayIcon } from "~/components/icons";
 import { Photo, type PhotoName } from "~/components/Photo";
 import { Picture } from "~/components/ProductImage";
-import { brand, whatsappHref } from "~/config/brand";
+import { brand } from "~/config/brand";
 
 /** A place with a product standing in it. by: its height, foot: where it touches the ground, side: it stands to the right. */
 type Scene = { word: string; name: string; does: string; to: string; photo: PhotoName; tall?: PhotoName; at?: string; image: string; hang?: boolean; side?: boolean; by?: string; foot?: [x: string, wide: string] };
@@ -82,12 +82,8 @@ export function Hero() {
           <h1 className="hero-title"><span className="sr-only">{brand.promise}</span><span aria-hidden="true"><i><b>Smart sensing</b></i><i><b>from paddock</b></i><i><b>to pack.</b></i></span></h1>
           <div>
             <p className="lead max-w-[33em] font-medium max-lg:hidden">{brand.name} brings connected technology to the land and the line: sensors for soil, water, weather and livestock, and digital weighing for everything you grow and pack.</p>
-            <Link to="/products" className="btn btn-main mt-4 max-lg:!hidden">See products <ArrowIcon /></Link>
             <p className="font-medium lg:hidden">Connected sensors for soil, water, weather and livestock, and digital weighing.</p>
-            <div className="quick mt-4 lg:hidden">
-              <a href={brand.phoneHref} className="btn btn-main"><PhoneIcon /> Call us</a>
-              <a href={whatsappHref()} target="_blank" rel="noopener" className="btn btn-whatsapp"><WhatsAppIcon /> WhatsApp</a>
-            </div>
+            <Link to="/products" className="btn btn-main mt-4">See products <ArrowIcon /></Link>
           </div>
         </div>
         <div className="figures" {...hold}>
