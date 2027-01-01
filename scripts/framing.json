@@ -1,0 +1,18 @@
+{
+  "multi-depth-soil-sensor": [280,10,240,580],
+  "soil-water-potential-sensor": [215,50,370,490],
+  "weather-station": [235,5,335,590],
+  "greenhouse-climate-monitor": [230,50,320,490],
+  "greenhouse-climate-controller": [0,16,611,512],
+  "metal-waterproof-probe": [74,160,650,310],
+  "water-testing-device": [270,60,240,520],
+  "wt-n59b-wheel-loader-weigher": [0,24,654,793],
+  "4g-valve-controller": [117,50,497,492],
+  "lysimeter": [0,0,575,600],
+  "temperature-humidity-sensor": [217,50,368,490],
+  "digital-penetrometer": [250,50,300,490],
+  "insect-trapper": [283,50,234,490],
+  "gas-sensor": [195,50,409,490],
+  "pocket-soil-sensor": [0,0,800,576],
+  "fertigation-controller": [30,160,560,640]
+}

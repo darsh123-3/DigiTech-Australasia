@@ -1,0 +1,28 @@
+import { reactRouter } from "@react-router/dev/vite";
+import tailwindcss from "@tailwindcss/vite";
+import path from "node:path";
+import { defineConfig, type Plugin } from "vite";
+
+/** While working on the site: two quick saves could leave an open page with new code and old styles. So it reloads once after any style change. */
+const freshStyles = (): Plugin => {
+  let wait: ReturnType<typeof setTimeout>;
+  return {
+    name: "fresh-styles",
+    apply: "serve",
+    configureServer(server) {
+      server.watcher.on("change", (file) => {
+        if (!file.endsWith("app.css")) return;
+        clearTimeout(wait);
+        wait = setTimeout(() => { server.moduleGraph.invalidateAll(); server.ws.send({ type: "full-reload" }); }, 500);
+      });
+    },
+  };
+};
+
+export default defineConfig({
+  plugins: [tailwindcss(), reactRouter(), freshStyles()],
+  resolve: { alias: { "~": path.resolve(import.meta.dirname, "src") } },
+  define: { __BUILD_YEAR__: JSON.stringify(String(new Date().getFullYear())) },
+  build: { target: "es2022", chunkSizeWarningLimit: 1200 },
+  server: { port: 5173 },
+});
