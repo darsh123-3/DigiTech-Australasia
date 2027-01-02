@@ -23,7 +23,8 @@ export default defineConfig({
   plugins: [tailwindcss(), reactRouter(), freshStyles()],
   resolve: { alias: { "~": path.resolve(import.meta.dirname, "src") } },
   define: { __BUILD_YEAR__: JSON.stringify(String(new Date().getFullYear())) },
-  build: { target: "es2022", chunkSizeWarningLimit: 1200 },
+  // Not "assets": browsers that opened the site while Vercel was changing versions kept bad copies under the old addresses.
+  build: { assetsDir: "code", target: "es2022", chunkSizeWarningLimit: 1200 },
   server: {
     port: 5173,
     // Without this, running a build while the preview is open replaces 1,900 watched files and the preview keeps one and a half processor cores busy for good.

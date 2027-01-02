@@ -7,13 +7,13 @@ const BAR = { light: "#f3f7fd", dark: "#0b0d12" };
 /**
  * Runs before anything is drawn, so the page never flashes the wrong colours. It also
  * starts the opening photo of the page for the mode in use (the same names and sizes as
- * in Hero and the PageHero of each page). Kept tiny: it sits in every page.
+ * in the PageHero of each page; the home page asks for its own). Kept tiny: it sits in every page.
  */
 export const themeBoot = `(()=>{var d=document,e=d.documentElement,t;try{t=localStorage.getItem("${KEY}")}catch(_){}
 if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";e.dataset.theme=t;
 var m=d.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"${BAR.dark}":"${BAR.light}";
-var o={"/":["silos","silos"],"/about":["paddock","irrigator-dusk"],"/solutions/agriculture":["tractor","irrigator-dusk"],"/solutions/weighing":["silos","conveyor"]}[location.pathname];
-if(o){var h=location.pathname==="/",n=o[t==="dark"?1:0],l=d.createElement("link");l.rel="preload";l.as="image";l.type="image/avif";l.fetchPriority="high";l.imageSizes=h?"100vw":"(min-width: 64rem) 46vw, 100vw";
+var o={"/about":["paddock","irrigator-dusk"],"/solutions/agriculture":["tractor","irrigator-dusk"],"/solutions/weighing":["silos","conveyor"]}[location.pathname];
+if(o){var n=o[t==="dark"?1:0],l=d.createElement("link");l.rel="preload";l.as="image";l.type="image/avif";l.fetchPriority="high";l.imageSizes="(min-width: 64rem) 46vw, 100vw";
 l.imageSrcset=[640,1024,1600,2200].map(function(w){return"/photos/"+n+"-"+w+".avif "+w+"w"}).join(", ");d.head.append(l)}})()`;
 
 const listen = (fn: () => void) => { addEventListener("themechange", fn); return () => removeEventListener("themechange", fn); };

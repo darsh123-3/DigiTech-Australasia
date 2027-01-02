@@ -6,7 +6,7 @@ import { carriedFor, ProductCard, ProductShot, studioFor } from "~/components/Pr
 import { imageInfo, imageUrl } from "~/components/ProductImage";
 import { brand, whatsappHref } from "~/config/brand";
 import { techOf } from "~/data/tech";
-import { approvalsConfirmed, getProduct, products, related, type Product } from "~/data";
+import { getProduct, products, related, type Product } from "~/data";
 import { categoryName, mainCategoryOf, ranges } from "~/data/categories";
 import { modelText, type SpecTable } from "~/data/product";
 import { educationSpecs } from "~/data/specs.education";
@@ -163,16 +163,6 @@ function Detail({ product: p }: { product: Product }) {
               <section aria-labelledby="uses">
                 <h2 id="uses" className="subtitle" data-in>Where it is used</h2>
                 <ul className="pd-uses">{p.uses.map((u) => <li key={u} data-in><span><TickIcon width={16} height={16} strokeWidth={3} /></span>{u}</li>)}</ul>
-              </section>
-            )}
-            {!approvalsConfirmed(p) && (
-              <section aria-labelledby="approvals" className="rounded-tile bg-panel-2 p-6" data-in>
-                <h2 id="approvals" className="subtitle">Ask us about Australian approvals</h2>
-                <p className="mt-2 leading-snug">
-                  {p.range === "weighing" ? "We have not yet confirmed approvals for this product in Australia, including whether it may be used to buy or sell by weight." : "We have not yet confirmed approvals for this product in Australia."}
-                  {p.cellular && " We have also not confirmed which Australian mobile networks it works on."}
-                </p>
-                <Link to={enquire} className="more mt-2">Ask about this product <ArrowIcon /></Link>
               </section>
             )}
           </div>

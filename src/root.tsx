@@ -5,6 +5,7 @@ import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { PageLoader } from "./components/PageLoader";
 import { EmptyReading } from "./components/EmptyReading";
+import { mendBoot } from "./lib/mend";
 import { themeBoot } from "./lib/theme";
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -15,6 +16,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#f3f7fd" />
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+        <script dangerouslySetInnerHTML={{ __html: mendBoot }} />
         <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -76,6 +78,7 @@ function useRestOfPage() {
 }
 
 export default function App() {
+  useEffect(() => { (window as Window & { dtLive?: boolean }).dtLive = true; }, []); // see lib/mend.ts
   useRestOfPage();
   useReadyPictures();
   return (

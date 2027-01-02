@@ -59,7 +59,7 @@ To update later, build again and upload over the top. Old files in `assets/` can
 
 **Add a photo to a product that has none.** Put it at `photos/products/<name>.webp`, add `<name>` to the `client` list in `scripts/image-list.json`, and add `"image": "<name>"` to the product. Then run `npm run images -- --only=<name>` and `npm run pdfs`. If a photo shows a similar model and not this one, say so with `photoNote`.
 
-**Confirm an approval.** Set `tradeApproved`, `rcm`, `hazardousAreaCert` or `mainsVoltage` on that product. While any of them is `"unconfirmed"`, the page says "Ask us about Australian approvals".
+**Confirm an approval.** Set `tradeApproved`, `rcm`, `hazardousAreaCert` or `mainsVoltage` on that product. While any of them is `"unconfirmed"`, the product page says nothing about approvals (the client took the notice off in January 2027). The PDFs say they are not yet confirmed, and the Terms page says not to assume them. Never write that a product is approved until it is.
 
 **Connect a real form.** Replace the inside of `submitEnquiry()` and return `{ status: "sent" }` only when the server has accepted the message. Until then the form has two buttons, WhatsApp and email. Each opens with the whole enquiry written in it, and the page says plainly that the visitor still has to press send. The number and the address are in `brand.ts`.
 
@@ -137,6 +137,7 @@ All motion is plain CSS that moves or fades finished pictures. There is no anima
 - The products page opens with 24 cards and adds six more at a time, well before they are reached (`batch` in `src/routes/products.tsx`).
 - The opening scenes fetch only the place on show and its neighbours (`got` in `components/home/Hero.tsx`).
 - `vercel.json` (Vercel) and `.htaccess` (cPanel) let browsers keep photos, fonts and code.
+- On Vercel the site is plain files: `"framework": null` in `vercel.json`. Leave it so. With the React Router preset, a missing code file is answered with a page marked "200, keep for a year". Someone who opened the site while a new version was going live could keep that page in place of the code, and then no button or animation worked, even after a refresh. `src/lib/mend.ts` also repairs such a page by itself.
 - Judge speed on the finished site: `npm run build`, then `npm run preview`. The `dev` address always sends more, unpacked files.
 - Opening a product moves only its picture, from the card to its place (`carry` in `ProductCard.tsx`, the layout effect in `product.tsx`). The specifications and related products are added once it has landed. Do not go back to browser view transitions for this: they froze the page for 0.1 to 0.3 seconds.
 - While the first page opens, the parts below the screen are not laid out yet (`html:not([data-laid])` in `app.css`, lifted by `useRestOfPage` in `root.tsx`).
