@@ -9,18 +9,18 @@ export const brand = {
   legalName: "DigiTech Australasia Pty Ltd",
   domain: "digitechaustralasia.com",
   url: "https://digitechaustralasia.com",
-  phone: "0419 382 000",
-  phoneHref: "tel:+61419382000",
-  phoneE164: "+61419382000",
-  email: "kvjoshi.digitech@gmail.com",
-  address: { street: "3 Bluemist Circuit", suburb: "Lyndhurst", state: "VIC", postcode: "3975", country: "Australia" },
-  /** Keep false until the client approves showing the full street address. */
-  showStreetAddress: false,
+  phone: "+61 494 652 185",
+  phoneHref: "tel:+61494652185",
+  phoneE164: "+61494652185",
+  email: "sales@digitechaustralasia.com",
+  address: { street: "71 Evica Road", suburb: "Clyde North", state: "VIC", postcode: "3978", country: "Australia" },
+  /** The client sent the full address to be shown on 02/01/2027. false shows only the suburb. */
+  showStreetAddress: true,
   market: "Australia first, then the wider Australasia region",
   /** Not confirmed yet. Shown in the footer once filled in. */
   abn: "" as string,
-  /** Confirmed by the client on 31/12/2026: the main number is on WhatsApp. */
-  whatsapp: "61419382000",
+  /** The main number. The client uses it for WhatsApp too. */
+  whatsapp: "61494652185",
   promise: "Smart sensing from paddock to pack.",
 } as const;
 
@@ -28,7 +28,13 @@ export const brand = {
 export const whatsappHref = (product?: string) =>
   `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(product ? `Hello, I would like to know more about the ${product}.` : "Hello, I would like to ask about your products.")}`;
 
-export const locationShort = "Lyndhurst, Victoria";
+/** The company as it appears in the legal pages, with its ABN once that is filled in. */
+export const legalLine = brand.abn ? `${brand.legalName} (ABN ${brand.abn})` : brand.legalName;
+
+export const locationShort = `${brand.address.suburb}, Victoria`;
 export const location = brand.showStreetAddress
   ? `${brand.address.street}, ${brand.address.suburb} ${brand.address.state} ${brand.address.postcode}, ${brand.address.country}`
   : locationShort;
+
+/** The same for the pages: suburb, state and postcode never break over two lines. */
+export const locationLine = location.replace(/[^,]*\d{4}(?=,)/, (part) => " " + part.trim().replaceAll(" ", "\u00a0"));

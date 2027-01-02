@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { ProductPicker } from "~/components/ProductPicker";
 import { brand } from "~/config/brand";
 import { BoxIcon, MailIcon, PersonIcon, PhoneIcon, PinIcon, TickIcon, WhatsAppIcon } from "~/components/icons";
@@ -23,7 +24,7 @@ function validate(e: Enquiry): Errors {
   if (e.name.trim().length < 2) x.name = "Enter your name.";
   if (!e.phone.trim()) x.phone = "Enter a phone number so we can call you back.";
   else if (!checkPhone(e.phone).ok) x.phone = "Check the number. Use an Australian or New Zealand number, such as 0412 345 678 or +64 21 123 4567.";
-  if (e.postcode?.trim() && !checkPostcode(e.postcode)) x.postcode = "Postcodes have four digits, such as 3975.";
+  if (e.postcode?.trim() && !checkPostcode(e.postcode)) x.postcode = "Postcodes have four digits, such as 3978.";
   if (e.message.trim().length < 5) x.message = "Tell us what you want to sense, weigh, teach or control.";
   return x;
 }
@@ -87,7 +88,7 @@ export function EnquiryForm({ initialProduct }: { initialProduct?: string }) {
   return (
       <form ref={form} onSubmit={onSubmit} noValidate className="ask">
         <div className="ask-top" role="radiogroup" aria-labelledby={`${id}-want`}>
-          <p id={`${id}-want`} className="subtitle">What do you want to do? <span className="text-base font-normal tracking-normal text-quiet [font-stretch:100%]">(optional)</span></p>
+          <p id={`${id}-want`} className="subtitle">What do you want to do? <span className="text-base font-normal tracking-normal text-quiet">(optional)</span></p>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {wants.map((w) => (
               <label key={w.id} className="want">
@@ -114,7 +115,7 @@ export function EnquiryForm({ initialProduct }: { initialProduct?: string }) {
           <button type="submit" value="whatsapp" className="btn btn-whatsapp !min-h-13"><WhatsAppIcon /> Send on WhatsApp</button>
           <button type="submit" value="email" className="btn btn-plain !min-h-13" disabled={state.step === "working"}><MailIcon /> {state.step === "working" ? "One moment" : "Send by email"}</button>
         </div>
-        <p className="mt-3 text-[0.94rem] leading-snug text-quiet">Your message opens there with everything filled in. You press send.</p>
+        <p className="mt-3 text-[0.94rem] leading-snug text-quiet">Your message opens there with everything filled in. You press send. {brand.legalName} uses your details only to answer you and supply what you ask for. Read our <Link to="/privacy" target="_blank" className="link">privacy policy<span className="sr-only"> (opens in a new tab)</span></Link>.</p>
         <div ref={result} tabIndex={-1} aria-live="polite" className="outline-none">
           {state.step === "handed" && (
             <div className="arrive mt-6 border-t-[3px] border-ink pt-4">

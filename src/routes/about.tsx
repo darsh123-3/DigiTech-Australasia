@@ -3,13 +3,13 @@ import { Link } from "react-router";
 import { WhatsAppIcon } from "~/components/icons";
 import { PageHero } from "~/components/PageHero";
 import { DayDusk, Photo } from "~/components/Photo";
-import { brand, location, whatsappHref } from "~/config/brand";
+import { brand, locationLine, locationShort, whatsappHref } from "~/config/brand";
 import { breadcrumb, organisation, seo } from "~/lib/seo";
 
 export const meta = () =>
   seo({
     title: `About ${brand.name}`,
-    description: `${brand.name} is a new technology company in Lyndhurst, Victoria. We supply connected sensors for farming, digital weighing, technical training labs and power control.`,
+    description: `${brand.name} is a new technology company in ${locationShort}. We supply connected sensors for farming, digital weighing, technical training labs, embedded development boards and power control.`,
     path: "/about",
     jsonLd: [organisation, breadcrumb([["Home", "/"], ["About", "/about"]])],
   });
@@ -17,7 +17,7 @@ export const meta = () =>
 export default function About() {
   return (
     <>
-      <PageHero title="New technology for field and factory" lead={`${brand.name} is a new technology company in Lyndhurst, Victoria. We supply sensors that read the farm, scales that weigh what comes off it, labs that teach the skills, and controls that keep the power efficient.`} tone="night" picture={<DayDusk alt={["Irrigator standing in a wheat paddock", "Irrigator over a bare paddock at dusk"]} sizes="(min-width: 64rem) 46vw, 100vw" className="h-full w-full" dayClass="object-[8%_60%]" duskClass="object-[45%_50%]" />} />
+      <PageHero title="New technology for field and factory" lead={`${brand.name} is a new technology company in ${locationShort}. We supply sensors that read the farm, scales that weigh what comes off it, labs that teach the skills, boards to build your own electronics, and controls that keep the power efficient.`} tone="night" picture={<DayDusk alt={["Irrigator standing in a wheat paddock", "Irrigator over a bare paddock at dusk"]} sizes="(min-width: 64rem) 46vw, 100vw" className="h-full w-full" dayClass="object-[8%_60%]" duskClass="object-[45%_50%]" />} />
       <div className="wrap band grid items-center gap-x-14 gap-y-9 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <h2 className="title">One company, both ends of the data</h2>
@@ -43,7 +43,7 @@ export default function About() {
           <div className="lg:col-span-7">
             <p className="display"><a href={brand.phoneHref} className="underline-offset-8 hover:underline">{brand.phone}</a></p>
             <p className="mt-2"><a href={`mailto:${brand.email}`} className="link inline-flex min-h-11 items-center break-all">{brand.email}</a></p>
-            <p className="mt-1">{location}</p>
+            <p className="mt-1">{locationLine}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/contact" className="btn btn-main">Send an enquiry</Link>
               <a href={whatsappHref()} target="_blank" rel="noopener" className="btn btn-plain"><WhatsAppIcon /> WhatsApp us</a>

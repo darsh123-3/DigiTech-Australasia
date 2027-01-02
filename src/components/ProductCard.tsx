@@ -7,7 +7,7 @@ import type { Product } from "~/data/product";
 import { Photo } from "./Photo";
 import { imageInfo, NoPhoto, Picture, roomFor, softUrl } from "./ProductImage";
 
-/** A product on its studio colour: sky for the farm, lab and education ranges, clay for weighing and power. */
+/** A product on its studio colour: sky for the farm, lab, education and embedded ranges, clay for weighing and power. */
 export function ProductShot({ product: p, sizes, priority, alt = "", pad = "p-[7%]" }: { product: Product; sizes: string; priority?: boolean; alt?: string; pad?: string }) {
   const i = imageInfo(p.image), room = i && roomFor(i);
   if (i?.scene) // the whole photo, whatever the shape of its panel, over its own softened surroundings

@@ -2,7 +2,7 @@ import { ClosingScene, NextSteps } from "~/components/Closing";
 import { useSearchParams } from "react-router";
 import { EnquiryForm } from "~/components/EnquiryForm";
 import { MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "~/components/icons";
-import { brand, location, whatsappHref } from "~/config/brand";
+import { brand, locationLine, locationShort, whatsappHref } from "~/config/brand";
 import { getProduct } from "~/data";
 import { useHydrated } from "~/lib/hooks";
 import { breadcrumb, organisation, seo } from "~/lib/seo";
@@ -10,7 +10,7 @@ import { breadcrumb, organisation, seo } from "~/lib/seo";
 export const meta = () =>
   seo({
     title: "Contact us about smart sensors and digital scales",
-    description: `Call ${brand.phone} or send an enquiry about farm sensors, weather stations, industrial scales and load cells. ${brand.name}, Lyndhurst, Victoria.`,
+    description: `Call ${brand.phone} or send an enquiry about farm sensors, weather stations, industrial scales and load cells. ${brand.name}, ${locationShort}.`,
     path: "/contact",
     jsonLd: [organisation, breadcrumb([["Home", "/"], ["Contact", "/contact"]])],
   });
@@ -29,7 +29,7 @@ export default function Contact() {
             <div className="flex flex-wrap gap-3"><a href={brand.phoneHref} className="btn btn-main !min-h-14 !px-7 text-[1.25rem]"><PhoneIcon /> Call {brand.phone}</a>
             <a href={whatsappHref(product?.name)} target="_blank" rel="noopener" className="btn btn-plain !min-h-14 !px-7 text-[1.25rem]"><WhatsAppIcon /> WhatsApp</a></div>
             <p className="mt-5"><a href={`mailto:${brand.email}`} className="link inline-flex min-h-11 items-center gap-2.5 break-all"><MailIcon className="shrink-0" /> {brand.email}</a></p>
-            <p className="flex min-h-11 items-center gap-2.5"><PinIcon /> {location}</p>
+            <p className="flex min-h-11 items-center gap-2.5"><PinIcon /> {locationLine}</p>
           </address>
           <NextSteps className="mt-8" />
         </div>

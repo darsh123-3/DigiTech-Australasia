@@ -15,13 +15,14 @@
  * line out of framing.json and run "npm run images -- --only={name}". Local files are never overwritten without --force.
  */
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rename, rm, writeFile, stat } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, writeFile, stat, utimes } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { backdrop, clearBackdrop, clearWhite, finish, rowBackdrop, tidy } from "./cut-out.mjs";
+import { outlined, backdrop, clearBackdrop, clearWhite, finish, rowBackdrop, tidy } from "./cut-out.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
+sharp.concurrency(2); // three photos at a time with two threads each: the computer stays usable meanwhile
 const outDir = path.join(root, "photos/products");
 const sizeDir = path.join(root, "public/products/sizes");
 const manifestFile = path.join(root, "src/data/images.generated.json");
@@ -86,11 +87,11 @@ const GREEN = "#edf5ea";
 let plate; // the farm photos' shared backdrop, worked out once
 const farm = new Set(list.agriculture);
 /** Products photographed in a real place. Never cut out: the site shows the whole photo, and softly carries it on to the sides. */
-const SCENE = new Set(["4g-valve-controller", "greenhouse-climate-controller", "pocket-soil-sensor", "irrigation-controller", "fertigation-controller", "lysimeter", "gauge-tensiometer", "digital-penetrometer", "gas-sensor", "insect-trapper", "temperature-humidity-sensor", "wt-gm02-weighing-indicator", "wt-gmt-p1-weighing-transmitter", "wt-t3-weighing-indicator",
+const SCENE = new Set(["4g-valve-controller", "greenhouse-climate-controller", "irrigation-controller", "fertigation-controller", "lysimeter", "gauge-tensiometer", "digital-penetrometer", "gas-sensor", "insect-trapper", "temperature-humidity-sensor", "wt-gm02-weighing-indicator", "wt-gmt-p1-weighing-transmitter",
   "3d-printers", "advanced-plc-hmi-training-kit", "automation-lab", "cnc-mill", "cnc-simulation-lab", "cobot-training-cell", "electro-hydraulic-trainer-kit", "handling-robot-training-cell", "industry-4-platform", "mechatronics-line", "mig-welding-robot-training-cell", "mobile-robots", "pcb-milling-machine", "plated-through-hole", "scara-robot-training-cell", "sensor-trainer-kit", "servo-motor-drive-kit", "smart-factory", "vfd-two-axis-plotter-kit"]);
 
 /** On white, but with the product touching the edge, so the edge colour alone does not show it. */
-const ON_WHITE = new Set(["wt-e11-e01-e21-belt-loss-in-weight-weighfeeder-controller"]);
+const ON_WHITE = new Set(["apf-09y", "wt-e11-e01-e21-belt-loss-in-weight-weighfeeder-controller"]);
 /** Circuit boards photographed from above, edge to edge: shown as a loose board, with a little air and slightly rounded corners. */
 const BOARD = new Set(list.client.filter((n) => n.startsWith("micro")));
 async function loose(name, file) {
@@ -110,6 +111,8 @@ async function surroundings(name, file) {
 async function cleared(name, file) {
   if (SCENE.has(name)) return null;
   if (BOARD.has(name)) return loose(name, file);
+  const shape = await outlined(name, file);
+  if (shape) return shape;
   const edge = await edgeColour(file);
   if (name === "weather-station") return clearBackdrop(name, file, await rowBackdrop(file));
   if (farm.has(name)) {
@@ -125,6 +128,8 @@ async function cleared(name, file) {
 }
 
 async function variants(name, source) {
+  const ready = path.join(root, `photos/ready/${name}.webp`); // made by retouch.mjs: only the sizes are left to do
+  if (existsSync(ready)) return sizesOf(name, ready, (await stat(ready)).mtimeMs, await sharp(ready).metadata());
   const s = await stat(source), src = { mtimeMs: Math.max(s.mtimeMs, cutter.mtimeMs) };
   source = await tidy(name, source);
   const cut = (await cleared(name, source)) ?? source, seeThrough = !(await sharp(cut).stats()).isOpaque;
@@ -137,12 +142,22 @@ async function variants(name, source) {
     full = (await sharp(file).metadata()).width;
   }
   if (SCENE.has(name)) await surroundings(name, file);
-  const widths = WIDTHS.filter((w) => w < full);
+  await sizesOf(name, file, src.mtimeMs, { width, height }, edge);
+}
+
+async function sizesOf(name, file, madeAt, { width, height }, edge = null) {
+  const full = (await sharp(file).metadata()).width, widths = WIDTHS.filter((w) => w < full);
   if (full <= WIDTHS.at(-1)) widths.push(full);
+  // A photo that comes out exactly as it was needs no new sizes. One WebP copy is compared; the AVIF copies are what takes the time.
+  const files = widths.flatMap((w) => ["avif", "webp"].map((e) => path.join(sizeDir, `${name}-${w}.${e}`)));
+  if (!FORCE && !ONLY && files.every((f) => existsSync(f)) && (await Promise.all(files.map((f) => stat(f)))).some((s) => s.mtimeMs <= madeAt)) {
+    const probe = path.join(sizeDir, `${name}-${widths.at(-1)}.webp`), now = await sharp(file).resize({ width: widths.at(-1) }).webp({ quality: 88, smartSubsample: true }).toBuffer();
+    if (now.equals(await readFile(probe))) for (const f of files) if ((await stat(f)).mtimeMs <= madeAt) await utimes(f, new Date(), new Date());
+  }
   for (const w of widths) {
     for (const [ext, opt] of [["avif", { quality: 68, effort: 4 }], ["webp", { quality: 88, smartSubsample: true }]]) {
       const out = path.join(sizeDir, `${name}-${w}.${ext}`);
-      if ((!ONLY || FRESH) && existsSync(out) && (await stat(out)).mtimeMs > src.mtimeMs) continue;
+      if ((!ONLY || FRESH) && existsSync(out) && (await stat(out)).mtimeMs > madeAt) continue;
       await save(sharp(file).resize({ width: w })[ext](opt), out);
     }
   }
@@ -173,7 +188,7 @@ async function closeUp(name) {
 
 const queue = jobs.filter((j) => (!ONLY || ONLY.includes(j.name)));
 await Promise.all(
-  Array.from({ length: 6 }, async () => {
+  Array.from({ length: 3 }, async () => {
     for (let job; (job = queue.shift()); ) {
       try {
         await variants(job.name, cleaned(await download(job)));
@@ -198,6 +213,8 @@ if (!failed.length) {
   for (const f of stale) await rm(path.join(sizeDir, f), { force: true });
   if (stale.length) console.log(`${stale.length} old sizes removed.`);
 }
+await import("./stand.mjs"); // after the full photos, because it cuts from them
+await import("./trim.mjs");
 console.log(`${Object.keys(manifest).length} images ready.`);
 if (failed.length) {
   console.log(`\nFailed (${failed.length}). The site shows a neutral placeholder for these:\n${failed.join("\n")}`);

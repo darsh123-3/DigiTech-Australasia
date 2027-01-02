@@ -1,6 +1,8 @@
+import { categories } from "./categories";
 import { product, type Product } from "./product";
 
 /**
+ * The education and embedded ranges; the category says which.
  * Training kits, robot cells, boards and lab machines. Facts from the lists the client sent, wording our own.
  * Parts fitted inside (a Siemens PLC, for example) are named as facts. Makers of the kits are not named.
  * photoNote is shown under a photo that is not of exactly this model. No image: no photo has been supplied yet.
@@ -61,6 +63,8 @@ const rows: (Omit<Parameters<typeof product>[0], "range" | "measures">)[] = [
   { "slug": "8051-development-board-uni", "name": "8051 Development Board, Universal", "model": "Micro8051-UNI", "category": "ed-microcontroller", "image": "micro8051-uni", "summary": "An 8051 board with every port buffered for protection, four digits, 16 keys and a clock.", "uses": ["Microcontroller labs","Assembly and C programming","Student projects"] },
   { "slug": "atmega328-development-board", "name": "ATmega328 Development Board", "model": "MicroATmega328", "category": "ed-microcontroller", "image": "microatmega328", "summary": "An Arduino-compatible board that also measures tilt and weight with its two sensor modules.", "uses": ["Microcontroller labs","Assembly and C programming","Student projects"] },
   { "slug": "pic18f-development-board", "name": "PIC18F Development Board", "model": "MicroPIC18F", "category": "ed-microcontroller", "image": "micropic18f", "summary": "Program a PIC18F over USB, with a screen, motor drivers and two analog inputs on board.", "uses": ["Microcontroller labs","Assembly and C programming","Student projects"] },
+  { "slug": "accelerometer-module", "name": "Three-Axis Accelerometer Module", "model": "Micro-ADXL335", "category": "ed-microcontroller", "image": "micro-adxl335", "summary": "Tells a microcontroller how far something tilts, and when it moves, shakes or takes a knock.", "uses": ["Microcontroller labs","Tilt and vibration projects","Student projects"] },
+  { "slug": "load-cell-amplifier-module", "name": "Load Cell Amplifier Module", "model": "Micro-HX711", "category": "ed-microcontroller", "image": "micro-hx711", "summary": "Turns the small signal from a load cell into a reading that a microcontroller can use.", "uses": ["Microcontroller labs","Load cell projects","Student projects"] },
   { "slug": "artix-7-fpga-board", "name": "Artix-7 FPGA Development Board", "model": "Micro-ARTIX7", "category": "ed-vlsi", "image": "micro-artix7", "summary": "Design digital hardware with a camera, HDMI, Ethernet and DDR3 memory on one board.", "uses": ["FPGA and VLSI labs","Digital design courses","Student research"] },
   { "slug": "spartan-3e-fpga-board", "name": "Spartan-3E FPGA Development Board", "model": "Micro-SP3E", "category": "ed-vlsi", "image": "micro-sp3e", "summary": "Learn logic design with 32 switches, 32 lights, a screen port and analog inputs and outputs.", "uses": ["FPGA and VLSI labs","Digital design courses","Student research"] },
   { "slug": "spartan-6-fpga-starter-kit", "name": "Spartan-6 FPGA Starter Kit", "model": "Micro-SP6", "category": "ed-vlsi", "image": "micro-sp6", "summary": "A starter FPGA board with Wi-Fi, a screen port, a motor driver and 32 free pins.", "uses": ["FPGA and VLSI labs","Digital design courses","Student research"] },
@@ -68,6 +72,7 @@ const rows: (Omit<Parameters<typeof product>[0], "range" | "measures">)[] = [
   { "slug": "spartan-7-fpga-board", "name": "Spartan-7 FPGA Development Board", "model": "Micro-SP7", "category": "ed-vlsi", "image": "micro-sp7", "summary": "A Spartan-7 board with 12,800 logic cells, Wi-Fi and four Pmod ports for add-ons.", "uses": ["FPGA and VLSI labs","Digital design courses","Student research"] },
   { "slug": "pcb-milling-machine", "name": "PCB Milling Machine with Automatic Tool Change", "model": "PMMA02", "category": "ed-pcb-prototyping", "image": "pcb-milling-machine", "summary": "Makes double-sided circuit boards unattended, changing between 24 tools by itself.", "uses": ["Electronics labs","In-house PCB prototypes","Small production runs"] },
   { "slug": "plated-through-hole-system", "name": "Plated Through Hole System", "model": "MT-PTH01", "category": "ed-pcb-prototyping", "image": "plated-through-hole", "summary": "Plates the holes and presses the layers, for circuit boards of two to four layers.", "uses": ["Electronics labs","In-house PCB prototypes","Small production runs"] },
+  { "slug": "multilayer-pcb-press", "name": "Multilayer PCB Press", "category": "ed-pcb-prototyping", "image": "multilayer-pcb-press", "summary": "A heated press that bonds the layers of a circuit board into one.", "uses": ["Electronics labs","In-house PCB prototypes","Small production runs"] },
   { "slug": "3d-printers", "name": "3D Printers", "model": "INSL-600, INSM-300 and INFD-240", "category": "ed-fabrication", "image": "3d-printers", "summary": "Three ways to print in 3D: resin, metal powder and plastic filament.", "uses": ["Rapid prototyping","Maker spaces","Engineering design courses"] },
   { "slug": "pcb-printing-machine", "name": "PCB Printing Machine", "category": "ed-fabrication", "summary": "Makes circuit board prototypes and small batches on a desk.", "uses": ["Rapid prototyping","Maker spaces","Engineering design courses"] },
   { "slug": "physical-ai-robotics-kit", "name": "Physical AI and Edge Robotics Kit", "category": "ed-ai", "summary": "Run AI on the robot itself, with an NVIDIA Jetson Orin, depth cameras and a robot arm.", "uses": ["AI and robotics courses","Research labs","Machine vision projects"] },
@@ -75,4 +80,4 @@ const rows: (Omit<Parameters<typeof product>[0], "range" | "measures">)[] = [
   { "slug": "ai-optical-inspection-station", "name": "AI Optical Inspection Station", "category": "ed-ai", "summary": "A camera over a conveyor that spots faults with a neural network and sorts them out.", "uses": ["AI and robotics courses","Research labs","Machine vision projects"] },
 ];
 
-export const educationProducts: Product[] = rows.map((r) => product({ ...r, range: "education", measures: [] }));
+export const educationProducts: Product[] = rows.map((r) => product({ ...r, range: categories.find((c) => c.id === r.category)!.range, measures: [] }));

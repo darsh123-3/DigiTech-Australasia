@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Booklet, FullCatalogue } from "~/components/Booklet";
 import { products } from "~/data";
-import { categories, ranges } from "~/data/categories";
+import { categories, mainCategories, ranges } from "~/data/categories";
 import { useArrivals, Words } from "~/lib/motion";
 import { breadcrumb, seo } from "~/lib/seo";
 
@@ -14,7 +14,7 @@ export const meta = () =>
   });
 
 /** Products shown beside each full catalogue. */
-const fans: Record<string, string[]> = { all: ["weather-station", "crane-scales", "cobot-training-cell", "spf-21yp-power-factor-controller"], agriculture: ["4g-soil-sensor", "weather-station", "cow-health-ear-tag", "water-testing-device"], weighing: ["industrial-bench-scales", "crane-scales", "online-checkweighers", "pan-cake-load-cell"], education: ["plc-hmi-training-kit", "cobot-training-cell", "humanoid-robot", "stm32f407-cortex-m4-board"], power: ["spf-21yp-power-factor-controller", "tsc-26y-thyristor-switch", "stc-15-solid-state-contactor", "detuned-reactor"] };
+const fans: Record<string, string[]> = { all: ["weather-station", "crane-scales", "cobot-training-cell", "spf-21yp-power-factor-controller"], agriculture: ["4g-soil-sensor", "weather-station", "cow-health-ear-tag", "water-testing-device"], weighing: ["industrial-bench-scales", "crane-scales", "online-checkweighers", "pan-cake-load-cell"], education: ["plc-hmi-training-kit", "cobot-training-cell", "humanoid-robot", "3d-printers"], embedded: ["arduino-iot-trainer", "8051-development-board-pro", "artix-7-fpga-board", "stm32f407-cortex-m4-board"], power: ["spf-21yp-power-factor-controller", "tsc-26y-thyristor-switch", "stc-15-solid-state-contactor", "detuned-reactor"] };
 
 export default function Catalogues() {
   const shelf = useRef<HTMLDivElement>(null);
@@ -39,7 +39,9 @@ export default function Catalogues() {
           <section key={r.id} id={r.id} aria-labelledby={`${r.id}-h`} className="cat-row">
             <h2 id={`${r.id}-h`} className="title">{r.name}</h2>
             {fans[r.id] && <><FullCatalogue range={r.id} title={`Full ${r.name.toLowerCase()} catalogue`} count={products.filter((p) => p.range === r.id).length} fan={fans[r.id]!} /><p className="lead cat-or">Or choose one type:</p></>}
-            <ul>{categories.filter((c) => c.range === r.id).map((c) => <li key={c.id} data-in><Booklet category={c} /></li>)}</ul>
+            {r.id === "education"
+              ? mainCategories.map((m) => <div key={m.id} className="cat-main"><h3 className="subtitle">{m.name}</h3><ul>{m.subs.map((s) => categories.find((c) => c.id === s.id)!).map((c) => <li key={c.id} data-in><Booklet category={c} /></li>)}</ul></div>)
+              : <ul>{categories.filter((c) => c.range === r.id).map((c) => <li key={c.id} data-in><Booklet category={c} /></li>)}</ul>}
           </section>
         ))}
       </div>

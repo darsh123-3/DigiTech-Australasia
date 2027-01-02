@@ -1,8 +1,9 @@
 import { useRef } from "react";
 import { EnquireBand } from "~/components/Enquire";
 import { DayDusk } from "~/components/Photo";
-import { GroupNav, Groups, type Group } from "~/components/Groups";
+import { Groups, type Group } from "~/components/Groups";
 import { PageHero } from "~/components/PageHero";
+import { SubCategories } from "~/components/SubCategories";
 import { pick } from "~/data";
 import { useArrivals } from "~/lib/motion";
 import { breadcrumb, seo } from "~/lib/seo";
@@ -29,8 +30,9 @@ export default function Agriculture() {
   return (
     <div ref={page}>
       <PageHero title="Smart farming, read from the roots up" lead="Sensors and controllers for soil, water, weather and livestock. They work day and night, and the connected ones report to your phone." tone="navy" picture={<DayDusk day="tractor" dusk="irrigator-dusk" alt={["Tractor working a bare paddock", "Irrigator over a bare paddock at dusk"]} sizes="(min-width: 64rem) 46vw, 100vw" className="h-full w-full" dayClass="object-[50%_60%]" duskClass="object-[45%_50%]" />}>
-        <GroupNav groups={groups} />
+        <a href="#categories" className="btn btn-plain mt-6">See all categories</a>
       </PageHero>
+      <SubCategories range="agriculture" />
       <Groups groups={groups} />
       <EnquireBand title="Tell us about your place. We will match the technology to it." />
     </div>

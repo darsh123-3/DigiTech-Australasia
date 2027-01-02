@@ -4,6 +4,7 @@ import { EnquireBand } from "~/components/Enquire";
 import { ArrowIcon } from "~/components/icons";
 import { PageHero } from "~/components/PageHero";
 import { DayDusk } from "~/components/Photo";
+import { SubCategories } from "~/components/SubCategories";
 import { Picture } from "~/components/ProductImage";
 import { ProductCard } from "~/components/ProductCard";
 import { pick, products, type Measure } from "~/data";
@@ -34,13 +35,12 @@ export default function Weighing() {
   useArrivals(page, "");
   return (
     <>
-      <PageHero title="Intelligent weighing for any load" lead="On a floor, a hook or a belt, in a tank or in a pack. Choose where your load is, and see the technology that weighs it there." tone="hot"
+      <PageHero title="Intelligent weighing for any load" lead="On a floor, a hook or a belt, in a tank or in a pack. There is technology that weighs it there." tone="hot"
         picture={<DayDusk day="silos" dusk="conveyor" alt={["Row of steel grain silos with trucks", "Roller conveyor in a warehouse"]} sizes="(min-width: 64rem) 46vw, 100vw" className="h-full w-full" dayClass="object-[56%_50%]" />}>
-        <nav aria-label="Where the weight is" className="mt-6 flex flex-wrap gap-2">
-          {places.map((p) => <a key={p.id} href={`#${p.id}`} className="chip">{p.where}</a>)}
-        </nav>
+        <a href="#categories" className="btn btn-plain mt-6">See all categories</a>
       </PageHero>
-      <div className="wrap band space-y-3">
+      <SubCategories range="weighing" />
+      <div className="wrap space-y-3 pt-2 pb-[clamp(3.5rem,7vw,6.5rem)]">
         {places.map((p, i) => {
           const also = others(p.id, p.lead), lead = pick(p.lead)[0]!;
           return (

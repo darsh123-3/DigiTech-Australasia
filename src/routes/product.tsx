@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, startTransition, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigationType, useParams } from "react-router";
 import { CatalogueLink, SheetButton, SheetLink, catalogueOf } from "~/components/Download";
 import { ArrowIcon, WhatsAppIcon, MailIcon, PhoneIcon, TickIcon } from "~/components/icons";
@@ -7,7 +7,7 @@ import { imageInfo, imageUrl } from "~/components/ProductImage";
 import { brand, whatsappHref } from "~/config/brand";
 import { techOf } from "~/data/tech";
 import { approvalsConfirmed, getProduct, products, related, type Product } from "~/data";
-import { categoryName, ranges } from "~/data/categories";
+import { categoryName, mainCategoryOf, ranges } from "~/data/categories";
 import { modelText, type SpecTable } from "~/data/product";
 import { educationSpecs } from "~/data/specs.education";
 import { powerSpecs } from "~/data/specs.power";
@@ -110,7 +110,7 @@ function Detail({ product: p }: { product: Product }) {
   const tables = agriSpecs[p.slug] ?? weighingSpecs[p.slug] ?? educationSpecs[p.slug] ?? powerSpecs[p.slug];
   const enquire = `/contact?product=${p.slug}`;
   const inside = techOf(p.slug);
-  const range = ranges.find((r) => r.id === p.range)!;
+  const range = ranges.find((r) => r.id === p.range)!, main = mainCategoryOf(p.category);
   const facts = atAGlance(p, tables);
   // The order of the opening: the picture lands, the description slides out from behind it, then the name, the words, the facts and the buttons.
   const out = from ? 200 : 60, name = out + 160, start = name + 130;
@@ -122,6 +122,9 @@ function Detail({ product: p }: { product: Product }) {
         <nav aria-label="Breadcrumb" className="text-[0.94rem]">
           <ol className="flex flex-wrap items-center gap-x-2">
             <li><Link className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" to="/products">Products</Link></li>
+            {[...(main ? [["Education", "/products?range=education"], [main.name, `/products?range=education&group=${main.id}`]] : []), ...(!main && p.range !== "laboratory" ? [[range.name, `/products?range=${p.range}`]] : [])].map(([name, to]) => (
+              <Fragment key={to}><li aria-hidden="true">/</li><li><Link className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" to={to!}>{name}</Link></li></Fragment>
+            ))}
             <li aria-hidden="true">/</li>
             <li><Link className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" to={`/products?category=${p.category}`}>{categoryName(p.category)}</Link></li>
           </ol>

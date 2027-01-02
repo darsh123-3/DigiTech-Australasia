@@ -1,6 +1,6 @@
 import type { PhotoName } from "~/components/Photo";
 
-export type Range = "agriculture" | "weighing" | "laboratory" | "education" | "power";
+export type Range = "agriculture" | "weighing" | "laboratory" | "education" | "embedded" | "power";
 export type Measure =
   | "soil" | "water" | "weather" | "animals" | "gas"
   | "floor" | "belt" | "tank" | "pack" | "hook" | "cell" | "force";
@@ -10,7 +10,7 @@ export type Approval = "unconfirmed" | "confirmed" | "not-applicable";
 
 /** How a model is named under the product: "WT-K3S series", "Model DCS-301". */
 export const modelText = (p: { range: Range; model?: string; name: string }) =>
-  !p.model || p.name.includes(p.model) ? "" : p.range === "education" || p.range === "power" ? `${p.model.includes(" and ") ? "Models" : "Model"} ${p.model}` : `${p.model} series`;
+  !p.model || p.name.includes(p.model) ? "" : ["education", "embedded", "power"].includes(p.range) ? `${p.model.includes(" and ") ? "Models" : "Model"} ${p.model}` : `${p.model} series`;
 
 export type SpecTable = { title?: string; head?: string[]; rows: string[][] };
 

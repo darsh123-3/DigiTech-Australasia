@@ -1,33 +1,29 @@
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
 import { Link } from "react-router";
 import { ArrowIcon, DownIcon, PauseIcon, PlayIcon } from "~/components/icons";
-import { Photo, type PhotoName } from "~/components/Photo";
+import { Photo } from "~/components/Photo";
 import { Picture } from "~/components/ProductImage";
 import { brand } from "~/config/brand";
+import { sceneAt, type Scene } from "~/data/hero";
 
-/** A place with a product standing in it. by: its height, foot: where it touches the ground, side: it stands to the right. */
-type Scene = { word: string; name: string; does: string; to: string; photo: PhotoName; tall?: PhotoName; at?: string; image: string; hang?: boolean; side?: boolean; by?: string; foot?: [x: string, wide: string]; /** The same on a phone, where a product may take the whole width. */ phone?: { by: string; foot?: [x: string, wide: string] } };
-const scenes: Scene[] = [
-  { word: "Belt", name: "Belt Weigher", does: "Weighs while the belt runs", to: "/products/belt-weighers", image: "belt-weighers", photo: "silos", at: "object-[80%_100%]", by: "64%", foot: ["50%", "92%"] },
-  { word: "Robots", name: "Humanoid Robot", does: "Learners program it to move", to: "/products/humanoid-robot", image: "humanoid-robot", photo: "lab-soft", by: "96%", foot: ["50%", "52%"], phone: { by: "78%", foot: ["50%", "52%"] } },
-  { word: "Irrigation", name: "Pulse Solenoid Valve", does: "One pulse, then no power", to: "/products/solenoid-valve", image: "solenoid-valve-close", photo: "irrigator-wheels", at: "object-[81%_69%]", by: "54%", foot: ["76%", "46%"], side: true, phone: { by: "82%", foot: ["64%", "70%"] } },
-  { word: "Hook", name: "Crane Scale", does: "Reads the load as it hangs", to: "/products/crane-scales", image: "crane-scales", photo: "conveyor", at: "object-[50%_12%]", hang: true },
-  { word: "Power", name: "Thyristor Switch", does: "Switches capacitors in silence", to: "/products/tsc-26y-thyristor-switch", image: "tsc-26y", photo: "panels-soft", by: "78%", foot: ["50%", "66%"], phone: { by: "72%", foot: ["50%", "60%"] } },
-  { word: "Soil", name: "4G Soil Sensor", does: "Five soil readings on your phone", to: "/products/4g-soil-sensor", image: "4g-soil-sensor-close", by: "76%", foot: ["50%", "88%"], photo: "paddock", tall: "paddock-tall", at: "object-[50%_75%]" },
-  { word: "Pack", name: "Online Checkweigher", does: "Checks every pack in motion", to: "/products/online-checkweighers", image: "online-checkweighers", photo: "sorting", at: "object-[50%_88%]", by: "88%", foot: ["50%", "74%"], phone: { by: "103%", foot: ["50%", "78%"] } },
-];
+/** The round this visitor had reached, kept in their own browser, so the next visit opens with products they have not seen. */
+const KEY = "dt-round";
+const reached = () => { try { return Math.max(0, Math.floor(Number(localStorage.getItem(KEY)) || 0)); } catch { return 0; } };
+const keep = (round: number) => { try { localStorage.setItem(KEY, String(round)); } catch { /* private window: starts from the first round again */ } };
 
 /**
  * Real places, each with a product that is used there. Every four seconds one slanted edge sweeps across and uncovers
- * the next place. The pictures never move or zoom, only the edge does, and then the product rises into its place.
+ * the next place, first one from every range, then another from each. The pictures never move or zoom, only the edge does, and then the product rises into its place.
  * Previous sweeps the other way. Only transforms and opacity are animated, so it stays smooth.
  */
 export function Hero() {
-  const [[on, was, by], go] = useState([0, -1, 1]);
+  const [[on, was, by], go] = useState<[on: number, was: number | null, by: number]>([0, null, 1]);
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
   const [rest, setRest] = useState(false); // the page is ready, so the places next to this one may be fetched
-  const [got, setGot] = useState<number[]>([0]); // the places fetched so far: this one and its neighbours, never all seven at once
+  const [from, setFrom] = useState(0);
+  useEffect(() => setFrom(reached()), []);
+  useEffect(() => { if (on >= 3) keep(from + Math.floor((on + 2) / 5)); }, [on, from]);
   useEffect(() => {
     let id = 0;
     const later = () => { id = window.setTimeout(() => setRest(true), 700); };
@@ -35,9 +31,8 @@ export function Hero() {
     else window.addEventListener("load", later, { once: true });
     return () => { clearTimeout(id); window.removeEventListener("load", later); };
   }, []);
-  useEffect(() => {
-    if (rest) setGot((g) => [...new Set([...g, on, (on + 1) % scenes.length, (on - 1 + scenes.length) % scenes.length])]);
-  }, [rest, on]);
+  // Only this scene, the two beside it and the one just left exist at a time, never all of them.
+  const got = [...new Set(rest || on ? [on, was ?? on, on + 1, on - 1] : [on])].sort((a, b) => a - b).map((n): [number, Scene] => [n, sceneAt(n, from)]);
   const hero = useRef<HTMLElement>(null);
   // The product glides left and right with the mouse, and eases back to its place when the mouse leaves.
   useEffect(() => {
@@ -57,7 +52,7 @@ export function Hero() {
     h.addEventListener("pointerleave", away);
     return () => { cancelAnimationFrame(id); h.removeEventListener("pointermove", move); h.removeEventListener("pointerleave", away); };
   }, []);
-  const step = (d: number) => { setRest(true); go(([now]) => [(now! + d + scenes.length) % scenes.length, now!, d]); };
+  const step = (d: number) => { setRest(true); go(([now]) => [now + d, now, d]); };
   // The next scene after four seconds, but only while someone can see it and nobody is pointing at it.
   useEffect(() => {
     if (held || !playing || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -69,15 +64,15 @@ export function Hero() {
   }, [held, playing, on]); // a new scene always gets its full four seconds
   const leave = (e: FocusEvent<HTMLElement>) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); };
   const hold = { onPointerMove: (e: PointerEvent) => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) setHeld(true); }, onPointerLeave: () => setHeld(false), onFocus: (e: FocusEvent<HTMLElement>) => { if (e.target.matches(":focus-visible")) setHeld(true); }, onBlur: leave };
-  const moving = was >= 0; // nothing slides on the first view
-  const state = (i: number) => (i === on ? "is-on" : i === was ? "was" : i === (on + 1) % scenes.length ? "soon" : "");
+  const moving = was !== null; // nothing slides on the first view
+  const state = (i: number) => (i === on ? "is-on" : i === was ? "was" : i === on + 1 ? "soon" : "");
   return (
     <section ref={hero} aria-label={brand.name} className={`hero bleed ${playing ? "" : "is-paused"} ${by < 0 ? "is-back" : ""}`}>
       <div className={`places ${moving ? "is-moving" : ""}`}>
-        {scenes.map((s, i) => got.includes(i) && (
-          <div key={s.word} className={`place ${state(i)}`}>
+        {got.map(([i, s]) => (
+          <div key={i} className={`place ${state(i)}`}>
             <div className="sweep"><div className="still">
-              <Photo name={s.photo} tall={s.tall} alt="" priority={i === 0} sync className={s.at} />
+              <Photo name={s.place.photo} tall={s.place.tall} alt="" priority={i === 0} sync className={s.place.at} />
             </div></div>
           </div>
         ))}
@@ -93,17 +88,19 @@ export function Hero() {
           </div>
         </div>
         <div className="figures" {...hold}>
-          {scenes.map((s, i) => {
-            if (!got.includes(i)) return null;
-            const picture = <Picture name={s.image} alt="" priority={i === 0} sizes="(min-width: 64rem) 44vw, 92vw" className="figure-img" />;
-            return <div key={s.word} className={`figure ${s.hang ? "hangs" : s.side ? "aside" : ""} ${state(i)}`} inert={i !== on} style={{ "--by": s.by, "--fx": s.foot?.[0], "--fw": s.foot?.[1], "--pby": s.phone?.by, "--pfx": s.phone?.foot?.[0], "--pfw": s.phone?.foot?.[1] } as CSSProperties}>
-              <Link to={s.to} className="figure-link">
+          {got.map(([i, s]) => {
+            const [l, t, w, h] = s.box, wide = `calc(min(44vw, 80vh * ${s.shape}, ${s.cap}px) / ${w})`, phone = `calc(min(92vw, 20rem * ${s.shape}, ${s.cap}px) / ${w})`;
+            const picture = <Picture name={s.image} alt="" priority={i === 0} sizes={s.hang ? "(min-width: 64rem) 44vw, 92vw" : `(min-width: 64rem) ${wide}, ${phone}`} className={s.hang ? "figure-img" : "fit-img"} />;
+            return <div key={i} className={`figure ${s.hang ? "hangs" : s.side ? "aside" : ""} ${state(i)}`} inert={i !== on}>
+              <Link to={`/products/${s.slug}`} className="figure-link">
                 <span className="figure-in">
                   {s.hang
                     ? <span className="pendulum"><span className="cable" />{picture}</span>
-                    : <>{s.foot && <span className="foot"><span className="foot-in" /></span>}{picture}</>}
+                    : <span className={`fit ${s.flat ? "is-flat" : ""}`} style={{ "--shape": s.shape, "--cap": `${s.cap}px`, "--tall": s.tall, "--l": l, "--t": t, "--w": w, "--h": h, "--fx": s.foot?.[0], "--fw": s.foot?.[1] } as CSSProperties}>
+                        <span className="foot"><span className="foot-in" /></span>{picture}
+                      </span>}
                 </span>
-                <span className="plate"><span>{s.name}<small>{s.does}</small></span><ArrowIcon /></span>
+                <span className="plate"><span>{s.name}<small>{s.range}</small></span><ArrowIcon /></span>
               </Link>
             </div>;
           })}
@@ -114,7 +111,7 @@ export function Hero() {
         <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause the scenes" : "Play the scenes"} className="hero-key motion-reduce:!hidden">{playing ? <PauseIcon /> : <PlayIcon />}</button>
         <button type="button" onClick={() => step(1)} aria-label="Next scene" className="hero-key"><DownIcon className="-rotate-90" /></button>
       </div>
-      <p className="sr-only" aria-live={playing ? "off" : "polite"}>{moving ? scenes[on]!.name : ""}</p>
+      <p className="sr-only" aria-live={playing ? "off" : "polite"}>{moving ? `${sceneAt(on, from).range}: ${sceneAt(on, from).name}` : ""}</p>
     </section>
   );
 }

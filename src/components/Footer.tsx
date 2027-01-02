@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { Link } from "react-router";
-import { brand, location, whatsappHref } from "~/config/brand";
+import { brand, locationLine, whatsappHref } from "~/config/brand";
 import { categories } from "~/data/categories";
 import { ArrowIcon, DownIcon, PhoneIcon, WhatsAppIcon } from "./icons";
 import { Logo } from "./Logo";
@@ -31,7 +31,7 @@ export function Footer() {
         <div className="grid gap-x-8 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-[minmax(0,1.5fr)_1fr_1fr_1.1fr_0.75fr]">
           <div className="max-sm:border-b max-sm:border-line max-sm:pb-3">
             <Link to="/" aria-label={`${brand.name}, home`} className="-mt-1 block w-fit rounded-lg py-1"><Logo decorative className="on-dark h-auto w-[min(13rem,60vw)] sm:w-[16rem] lg:w-[18rem]" /></Link>
-            <p className="mt-3 text-[1.1rem] leading-tight font-semibold tracking-[-0.015em] [font-stretch:108%]">{brand.promise}</p>
+            <p className="mt-3 text-[1.1rem] leading-tight font-semibold tracking-[-0.015em]">{brand.promise}</p>
             <address className="mt-4 not-italic sm:mt-5">
               <div className="foot-quick grid grid-cols-2 gap-2.5 sm:!hidden">
                 <a href={brand.phoneHref} className="btn btn-main !px-2"><PhoneIcon /> Call</a>
@@ -43,17 +43,19 @@ export function Footer() {
                 <a href={whatsappHref()} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"><WhatsAppIcon /> WhatsApp us</a>
               </p>
               <a href={`mailto:${brand.email}`} className="inline-flex min-h-11 items-center break-all text-quiet underline underline-offset-4 hover:text-white max-sm:mt-2">{brand.email}</a>
-              <p className="text-quiet">{location}</p>
+              <p className="text-quiet">{locationLine}</p>
             </address>
           </div>
-          <Col title="Agriculture" items={cats("agriculture")} />
+          <div className="sm:grid sm:content-start sm:gap-y-7"><Col title="Agriculture" items={cats("agriculture")} /><Col title="Power control" items={[...pickCats("pw-controllers", "pw-switches", "pw-systems"), ["All power control", "/solutions/power"]]} /></div>
           <Col title="Weighing" items={cats("weighing")} />
-          <div className="sm:grid sm:content-start sm:gap-y-7"><Col title="Education" items={[...pickCats("ed-automation", "ed-robotics", "ed-industry-4", "ed-vlsi"), ["All education", "/solutions/education"]]} /><Col title="Power control" items={cats("power")} /></div>
-          <Col title="Company" items={[["All products", "/products"], ["Catalogues", "/catalogues"], ["Technology", "/technology"], ["About", "/about"], ["Contact", "/contact"], ["Privacy", "/privacy"], ["Terms", "/terms"]]} />
+          <div className="sm:grid sm:content-start sm:gap-y-7"><Col title="Education" items={[...pickCats("ed-automation", "ed-robotics", "ed-industry-4"), ["All education", "/solutions/education"]]} /><Col title="Embedded" items={[...pickCats("ed-pcb-prototyping", "ed-microcontroller", "ed-vlsi"), ["All embedded", "/solutions/embedded"]]} /></div>
+          <Col title="Company" items={[["All products", "/products"], ["Catalogues", "/catalogues"], ["About", "/about"], ["Contact", "/contact"]]} />
         </div>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 pt-4 text-[0.94rem] text-quiet max-sm:flex-nowrap max-sm:gap-x-3 sm:mt-10 sm:border-t sm:border-line sm:pt-5">
-          <p>© {__BUILD_YEAR__} {brand.legalName}</p>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 pt-4 text-[0.94rem] text-quiet max-sm:gap-x-5 max-sm:gap-y-0 sm:mt-10 sm:border-t sm:border-line sm:pt-5">
+          <p className="max-sm:basis-full">© {__BUILD_YEAR__} {brand.legalName}. <span className="whitespace-nowrap">All rights reserved.</span></p>
           {brand.abn && <p>ABN {brand.abn}</p>}
+          <Link to="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-white hover:underline">Privacy policy</Link>
+          <Link to="/terms" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-white hover:underline">Terms of use</Link>
           <a href="#top" className="totop ml-auto"><span className="max-sm:sr-only">Back to top</span> <span><ArrowIcon width={20} height={20} className="-rotate-90" /></span></a>
         </div>
       </div>

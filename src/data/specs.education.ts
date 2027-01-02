@@ -68,4 +68,7 @@ export const educationSpecs: Record<string, SpecTable[]> = {
   "physical-ai-robotics-kit": [{"rows":[["Computer","NVIDIA Jetson Orin"],["Cameras","Stereo depth"],["Robot","Robotic manipulator"]]}],
   "autonomous-vision-slam-rig": [{"rows":[["Sensors","LiDAR and stereo vision"],["Software","ROS2 mapping"],["Planning","Paths and obstacle avoidance"]]}],
   "ai-optical-inspection-station": [{"rows":[["Handling","Conveyor"],["Checking","Camera, with live neural network inference"],["Sorting","Automatic, by defect"]]}],
+  "multilayer-pcb-press": [{"rows":[["Makes","Multilayer circuit boards"],["Works by","Heat and pressure"],["Operation","Hand lever, with a digital control panel"],["Works with","Plated Through Hole System, for boards of up to 4 layers"]]}],
+  "accelerometer-module": [{"rows":[["Sensor","ADXL335"],["Axes","3"],["Measures","Tilt, movement, shock and vibration"],["Output","Voltage, ready for an analog input"],["Works with","ATmega328 development board"]]}],
+  "load-cell-amplifier-module": [{"rows":[["Chip","HX711"],["Reads","The change in resistance of a load cell"],["Works with","ATmega328 development board"]]}],
 };

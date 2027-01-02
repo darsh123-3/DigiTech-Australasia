@@ -3,10 +3,11 @@ import { Link, useSearchParams } from "react-router";
 import { CatalogueLink, FullLink } from "~/components/Download";
 import { CloseIcon, DownloadIcon, SearchIcon } from "~/components/icons";
 import { Lineup } from "~/components/Lineup";
+import { MainTabs } from "~/components/MainTabs";
 import { ProductCard, wasOpened } from "~/components/ProductCard";
 import { products, type Measure, type Product, type Range } from "~/data";
 import { hasTech, techOf, techs } from "~/data/tech";
-import { categories, measures, ranges } from "~/data/categories";
+import { categories, categoryName, controllerKinds, kindOf, mainCategories, mainCategoryOf, measures, ranges, subCategories, type Listed } from "~/data/categories";
 import { useHydrated } from "~/lib/hooks";
 import { useArrivals, Words } from "~/lib/motion";
 import { breadcrumb, seo } from "~/lib/seo";
@@ -14,7 +15,7 @@ import { brand } from "~/config/brand";
 
 export const meta = () =>
   seo({
-    title: "Sensors, scales, training labs and power control",
+    title: "Sensors, scales, training labs, embedded boards and power control",
     description: `Browse ${products.length} products: connected soil sensors, solar weather stations, irrigation controllers, digital scales, robot training cells and power factor controllers.`,
     path: "/products",
     jsonLd: [breadcrumb([["Home", "/"], ["Products", "/products"]])],
@@ -24,29 +25,32 @@ export const meta = () =>
 const quick = [["soil", "Soil"], ["scales", "Scales"], ["ed-robotics", "Robots"], ["pw-controllers", "Power"]] as const;
 
 const plain = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]+/g, " ");
-const index = new Map(products.map((p) => [p.slug, plain([p.name, p.model, p.summary, ...p.uses, ...categories.filter((c) => c.id === p.category).map((c) => c.name), ...techOf(p.slug).map((t) => t.name), ...p.measures.map((x) => measures.find((y) => y.id === x)?.name ?? "")].join(" "))]));
+const index = new Map(products.map((p) => [p.slug, plain([p.name, p.model, p.summary, ...p.uses, ...categories.filter((c) => c.id === p.category).map((c) => c.name), mainCategoryOf(p.category)?.name ?? "", kindOf(p)?.name ?? "", ...techOf(p.slug).map((t) => t.name), ...p.measures.map((x) => measures.find((y) => y.id === x)?.name ?? "")].join(" "))]));
 
-/** The page opens with this many cards and makes six more at a time, a good way before they are reached: all 170 at once made it slow to open. */
+/** The page opens with this many cards and makes six more at a time, a good way before they are reached: all 174 at once made it slow to open. */
 const batch = 24;
 /** How many there were when a product was opened, so coming back lands on the same card. */
 let kept = batch;
 
-type Filters = { q: string; range: Range | ""; category: string; measures: Measure | ""; tech: string };
+type Filters = { q: string; range: Range | ""; group: string; category: string; /** Which kind of controller. */ kind: string; measures: Measure | ""; tech: string };
 const matches = (p: Product, f: Filters) =>
-  (!f.range || p.range === f.range) && (!f.category || p.category === f.category) && (!f.measures || p.measures.includes(f.measures)) && (!f.tech || hasTech(p.slug, f.tech)) &&
+  (!f.range || p.range === f.range) && (!f.group || mainCategoryOf(p.category)?.id === f.group) && (!f.category || p.category === f.category) && (!f.kind || kindOf(p)?.id === f.kind) && (!f.measures || p.measures.includes(f.measures)) && (!f.tech || hasTech(p.slug, f.tech)) &&
   plain(f.q).split(" ").filter(Boolean).every((w) => index.get(p.slug)!.includes(w));
 
 export default function Products() {
   const [params, setParams] = useSearchParams();
   const live = useHydrated();
   const get = (k: string) => (live ? (params.get(k) ?? "") : "");
-  const f: Filters = { q: get("q"), range: get("range") as Range | "", category: get("category"), measures: get("measures") as Measure | "", tech: get("tech") };
+  // A link to one type is enough: its range and main category follow from it.
+  const category = get("category");
+  const f: Filters = { q: get("q"), range: get("range") as Range | "" || categories.find((c) => c.id === category)?.range || "", group: mainCategoryOf(category)?.id ?? get("group"), category, kind: category === "controllers" ? get("kind") : "", measures: get("measures") as Measure | "", tech: get("tech") };
   const [text, setText] = useState("");
   useEffect(() => setText(params.get("q") ?? ""), [params]);
 
   const set = (patch: Partial<Filters>) =>
     setParams((prev) => {
       const n = new URLSearchParams(prev);
+      if ("category" in patch && !("kind" in patch)) n.delete("kind");
       for (const [k, v] of Object.entries(patch)) v ? n.set(k, v) : n.delete(k);
       return n;
     }, { replace: true, preventScrollReset: true });
@@ -88,23 +92,26 @@ export default function Products() {
   ), [shown, back, room]);
   useArrivals(results, `${key} ${room}`);
   const active = !!(f.q || f.range || f.category || f.measures || f.tech);
+  /** How many products there would be with this choice added. */
   const count = (patch: Partial<Filters>) => products.filter((p) => matches(p, { ...f, ...patch })).length;
   const cats = categories.filter((c) => !f.range || c.range === f.range);
 
   const select = (label: string, k: "category" | "measures" | "tech", options: { id: string; name: string }[]) => {
     const line = (o: { id: string; name: string }) => {
-      const n = count({ [k]: o.id } as Partial<Filters>);
+      const n = count(k === "category" ? { category: o.id, group: "", kind: "" } : ({ [k]: o.id } as Partial<Filters>));
       return <option key={o.id} value={o.id} disabled={!n && f[k] !== o.id}>{o.name} ({n})</option>;
     };
     return <label className="block min-w-0">
       <span className="mb-1.5 block font-semibold">{label}</span>
-      <select className="field" value={f[k]} onChange={(e) => set({ [k]: e.target.value } as Partial<Filters>)}>
+      <select className="field" value={f[k]} onChange={(e) => set(k === "category" ? { category: e.target.value, range: categories.find((c) => c.id === e.target.value)?.range ?? f.range, group: mainCategoryOf(e.target.value)?.id ?? f.group } : ({ [k]: e.target.value } as Partial<Filters>))}>
         <option value="">All</option>
-        {k === "category" && !f.range ? ranges.map((r) => <optgroup key={r.id} label={r.name}>{options.filter((o) => categories.find((c) => c.id === o.id)?.range === r.id).map(line)}</optgroup>) : options.map(line)}
+        {k === "category" && !f.range ? ranges.map((r) => <optgroup key={r.id} label={r.name}>{options.filter((o) => categories.find((c) => c.id === o.id)?.range === r.id).map(line)}</optgroup>) : k === "category" && f.range === "education" ? mainCategories.map((m) => <optgroup key={m.id} label={m.name}>{typesOf(m.subs).map(line)}</optgroup>) : options.map(line)}
       </select>
     </label>;
   };
-  const pickRange = (id: string) => set({ range: id as Range | "", category: categories.find((c) => c.id === f.category)?.range === id || !id ? f.category : "" });
+  const pickRange = (id: string) => set({ range: id as Range | "", group: id === f.range ? f.group : "", category: id === f.range ? f.category : "" });
+  const listed = f.range && f.range in subCategories ? (f.range as Listed) : undefined;
+  const main = mainCategories.find((m) => m.id === f.group), typesOf = (ids: { id: string }[]) => categories.filter((c) => ids.some((s) => s.id === c.id));
 
   return (
     <>
@@ -112,7 +119,7 @@ export default function Products() {
         <div className="wrap shop-in">
           <div className="shop-say">
             <h1 className="display"><Words text="Explore the technology" step={85} rise /></h1>
-            <p className="lead mt-1.5">{products.length} products for the farm, the plant, the classroom and the switchboard.</p>
+            <p className="lead mt-1.5">{products.length} products for the farm, the plant, the classroom, the workbench and the switchboard.</p>
             <form role="search" onSubmit={(e) => { e.preventDefault(); set({ q: text.trim() }); toResults(); }} className="shop-find">
               <SearchIcon className="shop-glass" />
               <input type="search" aria-label="Search products" value={text} placeholder="Soil, crane, robot, WT-K3S" onChange={(e) => { setText(e.target.value); set({ q: e.target.value.trim() }); }} />
@@ -141,13 +148,35 @@ export default function Products() {
             {select("Technology inside", "tech", techs)}
           </div>
         </aside>
-        <div>
+        <div className="min-w-0">
+          {f.range === "education" && (
+            <nav aria-label="Education categories" className="levels">
+              <MainTabs items={mainCategories} all="All education" value={f.group} onPick={(id) => set({ range: "education", group: id, category: "" })} />
+              {main && (
+                <div role="group" aria-label={`Sub-categories of ${main.name}`} className="subs">
+                  {main.subs.map((s) => {
+                    const on = f.category === s.id;
+                    return <button key={s.id} type="button" aria-pressed={on} onClick={() => set({ range: "education", group: main.id, category: on ? "" : s.id })}>{categoryName(s.id)} <span>{products.filter((p) => p.category === s.id).length}</span></button>;
+                  })}
+                </div>
+              )}
+            </nav>
+          )}
+          {listed && (
+            <nav aria-label={`${ranges.find((r) => r.id === listed)?.name} categories`} className="levels"><MainTabs items={subCategories[listed].map((s) => ({ id: s.id, name: categoryName(s.id) }))} all={`All ${listed}`} value={f.category} onPick={(id) => set({ range: listed, category: id })} />
+              {f.category === "controllers" && (
+                <div role="group" aria-label="Kinds of controller" className="subs">
+                  {controllerKinds.map((k) => <button key={k.id} type="button" aria-pressed={f.kind === k.id} onClick={() => set({ category: "controllers", kind: f.kind === k.id ? "" : k.id })}>{k.name} <span>{products.filter((p) => kindOf(p)?.id === k.id).length}</span></button>)}
+                </div>
+              )}
+            </nav>
+          )}
           <div className="mt-5 flex min-h-11 flex-wrap items-center gap-x-4 lg:mt-0">
             <p role="status" className="text-quiet">{shown.length} {shown.length === 1 ? "product" : "products"}</p>
             {active && <button type="button" onClick={() => setParams({}, { replace: true, preventScrollReset: true })} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-2 font-medium underline underline-offset-4"><CloseIcon width={16} height={16} /> Clear filters</button>}
           </div>
           {f.category && <CatalogueLink key={f.category} category={f.category} count={products.filter((p) => p.category === f.category).length} className="mt-3 take-now" />}
-          {f.range && !f.category && <FullLink range={f.range} name={ranges.find((r) => r.id === f.range)?.name ?? ""} count={products.filter((p) => p.range === f.range).length} className="mt-3 take-now" />}
+          {f.range && !f.category && !main && <FullLink range={f.range} name={ranges.find((r) => r.id === f.range)?.name ?? ""} count={products.filter((p) => p.range === f.range).length} className="mt-3 take-now" />}
           {shown.length ? (
             <>
               {list}

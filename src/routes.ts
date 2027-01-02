@@ -8,6 +8,7 @@ export default [
   route("solutions/agriculture", "routes/agriculture.tsx"),
   route("solutions/weighing", "routes/weighing.tsx"),
   route("solutions/education", "routes/education.tsx"),
+  route("solutions/embedded", "routes/embedded.tsx"),
   route("solutions/power", "routes/power.tsx"),
   route("technology", "routes/technology.tsx"),
   route("about", "routes/about.tsx"),

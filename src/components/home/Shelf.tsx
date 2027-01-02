@@ -5,10 +5,11 @@ import { ProductShot } from "~/components/ProductCard";
 import { pick, products } from "~/data";
 
 const shelves = [
-  { id: "education", tab: "For the classroom", more: "education products", items: pick("humanoid-robot", "plc-hmi-training-kit", "cobot-training-cell", "3d-printers", "mobile-robots", "arduino-iot-trainer", "smart-factory-digital-twin", "cnc-simulation-lab") },
-  { id: "power", tab: "For the switchboard", more: "power products", items: pick("spf-21yp-power-factor-controller", "tsc-26y-thyristor-switch", "detuned-reactor", "tsc-i-thyristor-switch", "stc-15-solid-state-contactor", "4g-data-modem") },
-  { id: "agriculture", tab: "For the farm", more: "farm products", items: pick("weather-station", "4g-soil-sensor", "multi-depth-soil-sensor", "cow-health-ear-tag", "solenoid-valve", "greenhouse-climate-monitor", "water-testing-device") },
-  { id: "weighing", tab: "For the plant", more: "weighing products", items: pick("crane-scales", "belt-weighers", "online-checkweighers", "industrial-pallet-weighing-scales", "s-type-load-cell", "wt-t7-series-intelligent-indicator", "industrial-platform-scales", "hopper-vessel-weighing-systems") },
+  { id: "education", tab: "Classroom", more: "education products", items: pick("humanoid-robot", "plc-hmi-training-kit", "cobot-training-cell", "3d-printers", "mobile-robots", "smart-factory-digital-twin", "cnc-simulation-lab") },
+  { id: "embedded", tab: "Workbench", more: "embedded products", items: pick("arduino-iot-trainer", "8051-development-board-pro", "stm32f407-cortex-m4-board", "artix-7-fpga-board", "pcb-milling-machine", "tms320c6748-dsp-board", "spartan-7-fpga-board") },
+  { id: "power", tab: "Switchboard", more: "power products", items: pick("spf-21yp-power-factor-controller", "tsc-26y-thyristor-switch", "detuned-reactor", "tsc-i-thyristor-switch", "stc-15-solid-state-contactor", "4g-data-modem") },
+  { id: "agriculture", tab: "Farm", more: "farm products", items: pick("weather-station", "4g-soil-sensor", "multi-depth-soil-sensor", "cow-health-ear-tag", "solenoid-valve", "greenhouse-climate-monitor", "water-testing-device") },
+  { id: "weighing", tab: "Plant", more: "weighing products", items: pick("crane-scales", "belt-weighers", "online-checkweighers", "industrial-pallet-weighing-scales", "s-type-load-cell", "wt-t7-series-intelligent-indicator", "industrial-platform-scales", "hopper-vessel-weighing-systems") },
 ] as const;
 
 /** A shelf you can walk along: whole cards, real names, arrows to move. */

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getProduct, products } from "~/data";
-import type { Category } from "~/data/categories";
+import { faceOf, type Category } from "~/data/categories";
 import { catalogueOf, fileHref, fileSize, fullOf, type File } from "./Download";
 import { DownloadIcon, TickIcon } from "./icons";
 import { Logo } from "./Logo";
@@ -34,7 +34,7 @@ export function GetButton({ file: f, name, className = "btn btn-plain book-get" 
 /** One catalogue, standing as a booklet. */
 export function Booklet({ category: c }: { category: Category }) {
   const f = catalogueOf(c.id), mine = products.filter((p) => p.category === c.id);
-  const front = getProduct(face[c.id]) ?? mine.find((p) => p.image) ?? mine[0];
+  const front = getProduct(face[c.id] ?? faceOf(c.id)) ?? mine.find((p) => p.image) ?? mine[0];
   if (!f || !front) return null;
   return (
     <article className="book">

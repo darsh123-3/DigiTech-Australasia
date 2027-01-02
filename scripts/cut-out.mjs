@@ -33,12 +33,23 @@ const touches = (seen, i, w, n) => { const x = i % w; return (x && seen[i - 1]) 
 
 /** Pale cases that need a stricter idea of "white", and photos with white showing through a gap. */
 const STRICT = { "wt-ew20-indicator": 250, "wt-w10-intelligent-indicator": 250 };
-const GAPS = new Set(["wt-t6-t9-v6-weighing-indicator", "wt-t8-weighing-indicator", "double-ended-shear-beam-load-cell", "wt-lc-load-cell-analog-signal-amplifier"]);
+const GAPS = new Set(["multilayer-pcb-press", "wt-t6-t9-v6-weighing-indicator", "wt-t8-weighing-indicator", "double-ended-shear-beam-load-cell", "wt-lc-load-cell-analog-signal-amplifier"]);
 /** Where white shows between a machine's legs: left, top, right, bottom as shares of the photo. White above, such as a belt, stays. */
 const LEGS = {
+  "4g-data-modem": [[0.7, 0.2, 1, 1]], // the loops of the antenna cable
+  "welding-simulator": [[0.05, 0.15, 0.16, 0.28], [0.1, 0.25, 0.516, 1]],
+  "hydraulic-workstation": [[0.29, 0.58, 0.72, 0.69], [0.29, 0.69, 0.51, 0.835]],
+  "process-trainer": [[0.372, 0.53, 0.535, 0.78], [0.42, 0.84, 0.6, 0.98]],
   "online-checkweighers": [[0, 0.54, 1, 1]],
   "conveyor-weighing-systems": [[0, 0.55, 1, 1], [0.3, 0.38, 0.5, 0.5]],
 };
+
+/** A photo with two colours behind the product: cut along this outline, in the photo's own pixels. */
+const OUTLINE = { "wt-t3-weighing-indicator": "M47 110 L48.6 60 L49.6 43 Q51 35 60 32.5 Q70 30 85 29.3 L135 28.6 L180 27.3 L500 26.2 L594 26.2 Q606 27.5 617 33.5 L617 404 L42 404 Q36.5 399 36.6 388 L36.4 366 L38 320 Z" };
+export async function outlined(name, file) {
+  const { width, height } = await sharp(file).metadata();
+  return OUTLINE[name] ? sharp(file).ensureAlpha().composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><path d="${OUTLINE[name]}"/></svg>`), blend: "dest-in" }]).png().toBuffer() : null;
+}
 
 export async function clearWhite(name, file) {
   const { data, info } = await raw(file);
@@ -130,6 +141,8 @@ const WHITE = {
 };
 /** Backdrop showing through a gap in the product: a point inside each gap. */
 const HOLES = { "weather-station": [[462, 152]] };
+/** Mounting slots that show plain white: a point inside each. */
+const SLOTS = { "greenhouse-climate-monitor": [[375, 93], [482, 88]], "soil-water-potential-sensor": [[275, 168], [390, 168]] };
 /** Pale floor shadow in front of a dark base: left, right, from this row down. */
 const FLOOR = { "4g-soil-sensor": [0, 500, 486], "micro-weather-station": [0, 430, 486], "cow-health-ear-tag": [0, 613, 541] };
 /** The floor right under a product, shadow and reflection: outlines that follow the product's bottom edge. It stays as shadow only. */
@@ -174,6 +187,11 @@ export async function clearBackdrop(name, file, plate) {
     if (name === "weather-station" && y > 556 && x > 428 && !keep[i]) { k[i] = 1; tint[i] = 0; }
   }
   const seen = flood(w, h, (from, i) => !keep[i] && k[i] < 1.022 && tint[i] < 0.035 && (k[i] > 0.965 || (k[i] > 0.72 && from >= 0 && Math.abs(k[i] - k[from]) < 0.014)), (HOLES[name] ?? []).map(([x, y]) => y * w + x));
+  for (const [x, y] of SLOTS[name] ?? []) {
+    const part = [y * w + x]; seen[part[0]] = 1;
+    for (let a = 0; a < part.length; a++) for (const j of [part[a] - 1, part[a] + 1, part[a] - w, part[a] + w]) if (!seen[j] && Math.min(data[j * 4], data[j * 4 + 1], data[j * 4 + 2]) > 222) { seen[j] = 1; part.push(j); }
+    for (const i of part) k[i] = 1;
+  }
   const floor = FLOOR[name];
   if (floor) for (let y = floor[2]; y < h; y++) for (let x = floor[0]; x < floor[1]; x++) { const i = y * w + x; if (!keep[i] && k[i] > 0.6 && tint[i] < 0.08) seen[i] = 1; }
   for (const edge of UNDER[name] ?? []) for (let i = 0; i < n; i++) if (k[i] > 0.25 && within(edge, i % w, (i / w) | 0)) seen[i] = 1;
@@ -253,22 +271,26 @@ export async function finish(input, cutout) {
   const near = (i) => { const x = i % w, o = []; if (x) o.push(i - 1); if (x < w - 1) o.push(i + 1); if (i >= w) o.push(i - w); if (i < n - w) o.push(i + w); return o; };
   for (let i = 0; i < n; i++) if (solid[i] < 100) { dist[i] = 0; rings[0].push(i); }
   for (let d = 1; d <= R + 1; d++) { rings[d] = []; for (const i of rings[d - 1]) for (const j of near(i)) if (dist[j] === 255) { dist[j] = d; rings[d].push(j); } }
-  const pull = (i, from) => { const s = [0, 0, 0]; for (const j of from) for (let c = 0; c < 3; c++) s[c] += rgb[j * 3 + c]; return s.map((v) => v / from.length); };
-  // Rim pixels that are pale while the product just inside is not: that is leftover background.
+  // The outermost two pixels are a blend with the old background, and pale ones a little further in are leftovers of it.
+  // They take the colour of the product beside them, averaged along the edge: taken pixel by pixel it left a comb of small stripes.
+  const beside = async (from, sigma) => {
+    const part = new Uint8Array(n * 3), some = new Uint8Array(n);
+    for (let i = 0; i < n; i++) if (from(i)) { some[i] = 255; for (let c = 0; c < 3; c++) part[i * 3 + c] = rgb[i * 3 + c]; }
+    const as = (channels) => ({ raw: { width: w, height: h, channels } }), [sum, share] = await Promise.all([sharp(part, as(3)).blur(sigma).raw().toBuffer(), sharp(some, as(1)).blur(sigma).extractChannel(0).raw().toBuffer()]);
+    return (i) => (share[i] > 9 ? [0, 1, 2].map((c) => Math.min(255, (sum[i * 3 + c] / share[i]) * 255)) : null);
+  };
+  const [close, wide, any] = await Promise.all([beside((i) => dist[i] > 2, 1.3), beside((i) => dist[i] > 2, 2.6), beside((i) => solid[i] > 200, 1.3)]);
+  const done = new Uint8Array(n), was = Uint8Array.from(rgb);
   for (let d = R; d >= 1; d--) for (const i of rings[d]) {
-    const inner = near(i).filter((j) => dist[j] > d && dist[j] !== 0);
-    if (!inner.length) continue;
-    const to = pull(i, inner), q = i * 3, pale = Math.min(rgb[q], rgb[q + 1], rgb[q + 2]);
-    // The outermost two pixels are a blend with the old background in any case.
-    if (d <= 2 || (pale > 120 && pale - Math.min(...to) > 26)) for (let c = 0; c < 3; c++) rgb[q + c] = to[c];
+    const to = close(i) ?? wide(i) ?? (solid[i] > 200 ? null : any(i)), pale = Math.min(was[i * 3], was[i * 3 + 1], was[i * 3 + 2]);
+    if (to && (d <= 2 || (pale > 120 && pale - Math.min(...to) > 26))) for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.round(to[c]);
   }
-  // Carry the rim colour a few pixels outwards, so smoothing the outline cannot pick up black or white.
+  // The same colour a few pixels outwards, so smoothing the outline cannot pick up black or white.
   let edge = rings[0].filter((i) => near(i).some((j) => dist[j] === 1));
-  const done = new Uint8Array(n);
   for (let k = 0; k < 5; k++) {
     const next = new Set();
-    const paint = edge.map((i) => { const from = near(i).filter((j) => dist[j] > 0 || done[j]); return [i, from.length ? pull(i, from) : null]; });
-    for (const [i, to] of paint) if (to) { for (let c = 0; c < 3; c++) rgb[i * 3 + c] = to[c]; done[i] = 1; }
+    const paint = edge.map((i) => { const from = near(i).filter((j) => dist[j] > 0 || done[j]), s = [0, 0, 0]; for (const j of from) for (let c = 0; c < 3; c++) s[c] += rgb[j * 3 + c]; return [i, close(i) ?? wide(i) ?? (from.length ? s.map((v) => v / from.length) : null)]; });
+    for (const [i, to] of paint) if (to) { for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.round(to[c]); done[i] = 1; }
     for (const [i] of paint) for (const j of near(i)) if (dist[j] === 0 && !done[j]) next.add(j);
     edge = [...next];
   }

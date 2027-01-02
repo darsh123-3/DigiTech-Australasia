@@ -3,7 +3,7 @@ import type { Product } from "~/data";
 import { ArrowIcon } from "./icons";
 import { ProductCard } from "./ProductCard";
 
-export type Group = { id: string; name: string; ask: string; text: string; links: (readonly [name: string, to: string])[]; items: Product[] };
+export type Group = { id: string; name: string; ask: string; text: string; links: readonly (readonly [name: string, to: string])[]; items: Product[] };
 
 /** One range, step by step: a question on the left that stays in view, the products that answer it on the right. */
 export function Groups({ groups }: { groups: readonly Group[] }) {
@@ -30,5 +30,3 @@ export function Groups({ groups }: { groups: readonly Group[] }) {
     </>
   );
 }
-
-export const GroupNav = ({ groups }: { groups: readonly Group[] }) => <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2">{groups.map((g) => <a key={g.id} href={`#${g.id}`} className="chip">{g.name}</a>)}</nav>;

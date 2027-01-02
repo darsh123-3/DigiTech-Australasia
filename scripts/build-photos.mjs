@@ -24,10 +24,13 @@ for (const f of (await fs.readdir("photos")).filter((f) => f.endsWith(".jpg") &&
 const m = await sharp("photos/paddock.jpg").metadata();
 const w = Math.round(m.height * 0.72);
 if (wanted("paddock-tall")) await save(grade(sharp("photos/paddock.jpg").extract({ left: 0, top: 0, width: w, height: m.height }), "paddock"), "paddock-tall");
-// Real training rooms from the client's product photos. "lab" is clear. The two "-soft" ones are out of focus, like a room behind a subject, and only ever stand behind a product.
+// Real training rooms from the client's product photos. "lab" is clear. The "-soft" ones are out of focus, like a room behind a subject, and only ever stand behind a product.
 const room = (f) => sharp(`photos/products/${f}.webp`).flatten({ background: "#fff" });
 if (wanted("lab")) await save(room("advanced-plc-hmi-training-kit"), "lab");
 if (wanted("lab-soft")) await save(room("cnc-simulation-lab").resize(2000).blur(9).modulate({ brightness: 0.92 }), "lab-soft");
 if (wanted("panels-soft")) await save(room("advanced-plc-hmi-training-kit").resize(2000, 1250, { position: "centre" }).blur(9).modulate({ brightness: 0.9 }), "panels-soft");
+if (wanted("bench-soft")) await save(room("advanced-plc-hmi-training-kit").extract({ left: 520, top: 380, width: 557, height: 348 }).flop().resize(2000).blur(13).modulate({ brightness: 0.86 }), "bench-soft");
+// The conveyor hall, out of focus, behind small instruments and load cells.
+if (wanted("plant-soft")) await save(grade(sharp("photos/conveyor.jpg").rotate(), "conveyor").resize(2000).blur(11).modulate({ brightness: 0.88 }), "plant-soft");
 await fs.writeFile("src/data/photos.generated.json", JSON.stringify(list, null, 1) + "\n");
 console.log(Object.keys(list).join(", "));
