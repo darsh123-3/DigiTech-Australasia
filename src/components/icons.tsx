@@ -27,3 +27,4 @@ export const PersonIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} viewBox
 export const PinIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} viewBox="0 0 24 24" strokeWidth={2.1} {...p}><path d="M12 21s7-6.1 7-11.5a7 7 0 0 0-14 0C5 14.9 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>;
 export const BoxIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} viewBox="0 0 24 24" strokeWidth={2.1} {...p}><path d="M12 3 4 7v10l8 4 8-4V7l-8-4ZM4 7l8 4 8-4M12 11v10" /></svg>;
 export const TickIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} viewBox="0 0 24 24" strokeWidth={2.1} {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>;
+export const DownloadIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} {...p}><path className="fall" d="M10 2.800v9.200m-4-3.700 4 3.900 4-3.900" /><path d="M3.200 13.500v2.200c0 .9.700 1.500 1.500 1.500h10.600c.800 0 1.500-.600 1.500-1.500v-2.200" /></svg>;

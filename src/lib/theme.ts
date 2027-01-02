@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
 const KEY = "theme";
-const BAR = { light: "#f3f7fd", dark: "#070c1b" };
+const BAR = { light: "#f3f7fd", dark: "#0b0d12" };
 
 /**
  * Runs before anything is drawn, so the page never flashes the wrong colours. It also
@@ -34,5 +34,8 @@ export function switchTheme(x: number, y: number) {
   root.style.setProperty("--sx", `${x}px`);
   root.style.setProperty("--sy", `${y}px`);
   if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) apply();
-  else document.startViewTransition(apply);
+  else {
+    root.dataset.switching = ""; // so the circle opens for this, and not when moving between pages
+    document.startViewTransition(apply).finished.finally(() => { delete root.dataset.switching; });
+  }
 }

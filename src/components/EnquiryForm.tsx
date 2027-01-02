@@ -13,7 +13,8 @@ type State = { step: "editing" | "working" } | { step: "sent" } | { step: "hande
 const wants: { id: Want; name: string; what: string; image: string }[] = [
   { id: "sense", name: "Sense", what: "Soil, water, weather, livestock", image: "4g-soil-sensor-close" },
   { id: "weigh", name: "Weigh", what: "Scales, load cells, checkweighers", image: "industrial-bench-scales" },
-  { id: "control", name: "Control", what: "Irrigation, filling, batching", image: "solenoid-valve-close" },
+  { id: "teach", name: "Teach", what: "Robots, PLCs, electronics, CNC", image: "humanoid-robot" },
+  { id: "control", name: "Control", what: "Irrigation, filling, power factor", image: "solenoid-valve-close" },
 ];
 const order: (keyof Enquiry)[] = ["name", "phone", "postcode", "message"];
 
@@ -23,7 +24,7 @@ function validate(e: Enquiry): Errors {
   if (!e.phone.trim()) x.phone = "Enter a phone number so we can call you back.";
   else if (!checkPhone(e.phone).ok) x.phone = "Check the number. Use an Australian or New Zealand number, such as 0412 345 678 or +64 21 123 4567.";
   if (e.postcode?.trim() && !checkPostcode(e.postcode)) x.postcode = "Postcodes have four digits, such as 3975.";
-  if (e.message.trim().length < 5) x.message = "Tell us what you want to sense, weigh or control.";
+  if (e.message.trim().length < 5) x.message = "Tell us what you want to sense, weigh, teach or control.";
   return x;
 }
 
@@ -85,9 +86,9 @@ export function EnquiryForm({ initialProduct }: { initialProduct?: string }) {
 
   return (
       <form ref={form} onSubmit={onSubmit} noValidate className="ask">
-        <div className="ask-top field-navy" role="radiogroup" aria-labelledby={`${id}-want`}>
-          <p id={`${id}-want`} className="subtitle">What do you want to do? <span className="text-base font-normal tracking-normal text-[#c9d7f5] [font-stretch:100%]">(optional)</span></p>
-          <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="ask-top" role="radiogroup" aria-labelledby={`${id}-want`}>
+          <p id={`${id}-want`} className="subtitle">What do you want to do? <span className="text-base font-normal tracking-normal text-quiet [font-stretch:100%]">(optional)</span></p>
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {wants.map((w) => (
               <label key={w.id} className="want">
                 <input type="radio" name="want" value={w.id} checked={v.want === w.id} onChange={() => setV((o) => ({ ...o, want: w.id }))} className="sr-only" />

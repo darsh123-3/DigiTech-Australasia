@@ -1,6 +1,6 @@
 import type { PhotoName } from "~/components/Photo";
 
-export type Range = "agriculture" | "weighing" | "laboratory";
+export type Range = "agriculture" | "weighing" | "laboratory" | "education" | "power";
 export type Measure =
   | "soil" | "water" | "weather" | "animals" | "gas"
   | "floor" | "belt" | "tank" | "pack" | "hook" | "cell" | "force";
@@ -8,7 +8,11 @@ export type Measure =
 /** "unconfirmed" means: say nothing about it on the site. */
 export type Approval = "unconfirmed" | "confirmed" | "not-applicable";
 
-export type SpecTable = { head?: string[]; rows: string[][] };
+/** How a model is named under the product: "WT-K3S series", "Model DCS-301". */
+export const modelText = (p: { range: Range; model?: string; name: string }) =>
+  !p.model || p.name.includes(p.model) ? "" : p.range === "education" || p.range === "power" ? `${p.model.includes(" and ") ? "Models" : "Model"} ${p.model}` : `${p.model} series`;
+
+export type SpecTable = { title?: string; head?: string[]; rows: string[][] };
 
 export type Product = {
   slug: string;
@@ -22,6 +26,8 @@ export type Product = {
   uses: readonly string[];
   /** File name in photos/products, without .webp. Undefined = no photo yet. */
   image?: string;
+  /** Said under a photo that does not show exactly this model. */
+  photoNote?: string;
   /** A general field photo shown, and labelled as such, until there is a product photo. */
   scene?: PhotoName;
   /** Sends data over a mobile network. */

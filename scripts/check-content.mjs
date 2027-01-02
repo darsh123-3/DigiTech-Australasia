@@ -13,7 +13,7 @@ const banned = [
   [/works? on (the )?(telstra|optus|vodafone|australian (mobile )?network)/i, "4G network claim"],
   [/revolutioni[sz]e|cutting[- ]edge|seamless|empower|\bunlock|next[- ]gen|solutions for tomorrow/i, "banned word"],
   [/to be confirmed|\[TBC|lorem ipsum|undefined|\bNaN\b|\[object/i, "placeholder or broken text"],
-  [/(evergreen|weightec|weightech|pratik|indiamart)/i, "maker name (the client asked for DigiTech Australasia only)"],
+  [/(evergreen|weightec|weightech|pratik|indiamart|powertek|\bTAS\b|microembedded|fpgatech|hytech|booster|thy[- ]?speed|pf maestro|data-?bridge)/i, "maker name (the client asked for DigiTech Australasia only)"],
   [/₹|\bRs\.? ?\d|\$\d/, "price"],
   [/3 Bluemist/i, "street address (switched off)"],
   [/DigiTech(?! Australasia)(?!\s*<)/, "short brand name"],

@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation, useRouteError } from "react-router";
 import "./app.css";
 import { Footer } from "./components/Footer";
@@ -44,7 +44,31 @@ function useReadyPictures() {
       left.slice(0, 5).forEach((img) => { img.loading = "eager"; });
       if (left.length > 5) id = window.setTimeout(some, 110);
     };
-    const go = () => { id = window.setTimeout(some, 200); };
+    const go = (wait: number) => { id = window.setTimeout(some, wait); };
+    const first = () => go(200);
+    if (document.readyState === "complete") go(1600); // moving between pages: let the opening finish first
+    else window.addEventListener("load", first, { once: true });
+    return () => { window.clearTimeout(id); window.removeEventListener("load", first); };
+  }, [pathname]);
+}
+
+/** The first page opens with only its top laid out (see "Opening" in app.css). The parts below follow one at a time, straight after. */
+function useRestOfPage() {
+  const { pathname } = useLocation();
+  const first = useRef(pathname);
+  useEffect(() => {
+    const html = document.documentElement;
+    if (pathname !== first.current) { html.dataset.laid = ""; return; }
+    if ("laid" in html.dataset) return;
+    const left = [...document.querySelectorAll<HTMLElement>("main section + section, #enquire, footer")];
+    let id = 0;
+    const next = () => {
+      const el = left.shift();
+      if (!el) { html.dataset.laid = ""; return; }
+      el.style.contentVisibility = "visible";
+      id = window.setTimeout(next, 90);
+    };
+    const go = () => { id = window.setTimeout(next, 150); };
     if (document.readyState === "complete") go();
     else window.addEventListener("load", go, { once: true });
     return () => { window.clearTimeout(id); window.removeEventListener("load", go); };
@@ -52,6 +76,7 @@ function useReadyPictures() {
 }
 
 export default function App() {
+  useRestOfPage();
   useReadyPictures();
   return (
     <>

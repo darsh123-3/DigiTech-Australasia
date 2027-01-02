@@ -13,6 +13,7 @@
  *   d     how far to grow the ink, light: take the surface only from pale pixels (the plain backdrop), dark: only from dark ones
  *   from  [dx, dy] copy the pattern from this far away instead (solar cells)
  *   plain  with from: copy exactly, for soil and frame rails that were behind a corner badge
+ *   columns fill every column from the surface above the logo to the surface below it
  *   mirror  a phone's hidden corner is its other corner, turned over at this x
  * Logo pixels take the colour of the surface around them, with the same grain. Nothing else changes.
  */
@@ -65,7 +66,7 @@ async function clean(name, patches) {
   const W = info.width, H = info.height;
   let seed = 7;
   const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-  for (const { poly, ink = "odd", t = 14, d, from, light, dark, mirror, plain } of patches) {
+  for (const { poly, ink = "odd", t = 14, d, from, light, dark, mirror, plain, columns } of patches) {
     const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), pad = 8;
     const x0 = Math.max(0, Math.floor(Math.min(...xs)) - pad), y0 = Math.max(0, Math.floor(Math.min(...ys)) - pad);
     const w = Math.min(W, Math.ceil(Math.max(...xs)) + pad) - x0, h = Math.min(H, Math.ceil(Math.max(...ys)) + pad) - y0;
@@ -75,6 +76,31 @@ async function clean(name, patches) {
       for (let c = 0; c < 3; c++) src[i * 3 + c] = data[p + c];
       area[i] = inside(poly, x + x0 + 0.5, y + y0 + 0.5) && data[p + 3] > 200 ? 1 : 0;
       usable[i] = data[p + 3] > 250 && (!light || Math.min(data[p], data[p + 1], data[p + 2]) > 212) && (!dark || Math.max(data[p], data[p + 1], data[p + 2]) < 70) ? 1 : 0;
+    }
+    if (columns) {
+      // Each column runs from the surface just above the logo to the surface just below it ("top" or "end" keeps to one of them).
+      const spans = [];
+      for (let x = 0; x < w; x++) {
+        let a = -1, z = -1;
+        for (let y = 0; y < h; y++) if (area[y * w + x]) { if (a < 0) a = y; z = y; }
+        if (a >= 0) spans.push({ x, a, z });
+      }
+      const mean = (x, from, c) => { let t = 0; for (let k = 0; k < 9; k++) t += data[(Math.min(H - 1, Math.max(0, from + k)) * W + x) * 4 + c]; return t / 9; };
+      // A cable or a letter above the logo is skipped, then the colours are eased sideways.
+      const even = (rows) => {
+        const light = rows.map(([r, g, b]) => r + g + b), mid = [...light].sort((p, q) => p - q)[rows.length >> 1];
+        const good = rows.map((_, i) => i).filter((i) => light[i] > mid * 0.72 && light[i] < mid * 1.35);
+        const kept = rows.map((row, i) => (good.includes(i) ? row : rows[good.reduce((p, q) => (Math.abs(q - i) < Math.abs(p - i) ? q : p), good[0])]));
+        return kept.map((_, i) => [0, 1, 2].map((c) => { let t = 0, n = 0; for (let m = Math.max(0, i - 9); m <= Math.min(rows.length - 1, i + 9); m++) { t += kept[m][c]; n++; } return t / n; }));
+      };
+      const tops = even(spans.map(({ x, a }) => [0, 1, 2].map((c) => mean(x + x0, a + y0 - 11, c)))), ends = even(spans.map(({ x, z }) => [0, 1, 2].map((c) => mean(x + x0, z + y0 + 3, c))));
+      spans.forEach(({ x, a, z }, i) => {
+        for (let y = a; y <= z; y++) {
+          const u = (y - a) / (z - a || 1), e = columns === "top" ? 0 : columns === "end" ? 1 : u * u * (3 - 2 * u), g = (random() + random()) * 1.6;
+          for (let c = 0; c < 3; c++) data[((y + y0) * W + x + x0) * 4 + c] = Math.max(0, Math.min(255, tops[i][c] * (1 - e) + ends[i][c] * e + g));
+        }
+      });
+      continue;
     }
     if (mirror) {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (area[y * w + x]) for (let c = 0; c < 3; c++) data[((y + y0) * W + x + x0) * 4 + c] = data[((y + y0) * W + Math.round(2 * mirror - x - x0)) * 4 + c];

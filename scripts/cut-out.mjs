@@ -5,6 +5,7 @@
  * shadows. Used by fetch-images.mjs; the files in photos/products are never changed.
  */
 import sharp from "sharp";
+import { enhance } from "./enhance.mjs";
 
 const raw = (file) => sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const png = (data, { width, height }) => sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer();
@@ -204,18 +205,42 @@ export async function clearBackdrop(name, file, plate) {
   return png(data, info);
 }
 
+/* ---------- Specks in a maker's photo that are not part of the product ---------- */
+
+/** Centre and radius of each, in pixels of the original. They take the colour around them. */
+const SPECKS = {
+  "temperature-humidity-sensor": [[263, 109, 6], [241, 194, 7], [532, 109, 6], [220, 258, 6], [217, 268, 6], [214, 279, 6], [211, 291, 6], [209, 302, 6]],
+  "metal-waterproof-probe": [[267, 190, 9]],
+};
+export async function tidy(name, file) {
+  if (!SPECKS[name]) return file;
+  const { data, info } = await raw(file), { width: w, height: h } = info;
+  for (const [cx, cy, r] of SPECKS[name]) {
+    const ring = Array.from({ length: 24 }, (_, k) => [Math.round(cx + Math.cos((k / 12) * Math.PI) * (r + 2)), Math.round(cy + Math.sin((k / 12) * Math.PI) * (r + 2))]).filter(([x, y]) => x >= 0 && y >= 0 && x < w && y < h).map(([x, y]) => [x, y, ...data.subarray((y * w + x) * 4, (y * w + x) * 4 + 3)]);
+    for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+      if ((x - cx) ** 2 + (y - cy) ** 2 > r * r || x < 0 || y < 0 || x >= w || y >= h) continue;
+      const s = [0, 0, 0]; let all = 0;
+      for (const [rx, ry, ...rgb] of ring) { const k = 1 / ((rx - x) ** 2 + (ry - y) ** 2); all += k; for (let c = 0; c < 3; c++) s[c] += rgb[c] * k; }
+      for (let c = 0; c < 3; c++) data[(y * w + x) * 4 + c] = s[c] / all;
+    }
+  }
+  return png(data, info);
+}
+
 /* ---------- Finishing: clean edges and a crisp, larger picture ---------- */
 
 /**
  * Last step for every photo. Takes the white fringe off the rim of a cut-out by giving it the
  * colour just inside, smooths the stair-steps in the outline, and doubles small pictures with a
- * light sharpen so the browser never has to stretch them. Nothing is drawn in or removed.
+ * larger copy (enhance.mjs) so the browser never has to stretch them. Nothing is drawn in or removed.
  */
 export async function finish(input, cutout) {
   const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const { width: w, height: h } = info, n = w * h, up = w < 1000 ? 2 : 1, W = w * up, H = h * up;
-  const crisp = (img) => (up > 1 ? img.sharpen({ sigma: 1.3, m1: 0.7, m2: 1.7 }) : img.sharpen({ sigma: 0.8, m1: 0.4, m2: 1 }));
-  if (!cutout) return crisp(sharp(input).resize(W, H, { kernel: "lanczos3" })).png().toBuffer();
+  const { width: w, height: h } = info, n = w * h, up = w < 400 ? 3 : w < 1000 ? 2 : 1, W = w * up, H = h * up;
+  if (!cutout) {
+    const flat = await sharp(input).removeAlpha().toColourspace("srgb").raw().toBuffer();
+    return sharp(await enhance(flat, w, h, up), { raw: { width: W, height: H, channels: 3 } }).png().toBuffer();
+  }
 
   const rgb = new Uint8Array(n * 3), solid = new Uint8Array(n), shadow = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
@@ -270,8 +295,8 @@ export async function finish(input, cutout) {
   }
   const one = { raw: { width: w, height: h, channels: 1 } };
   const [colour, outline, soft, fine] = await Promise.all([
-    crisp(sharp(rgb, { raw: { width: w, height: h, channels: 3 } }).resize(W, H, { kernel: "lanczos3" })).raw().toBuffer(),
-    sharp(solid, one).resize(W, H, { kernel: "cubic" }).blur(up > 1 ? 3.4 : 0.8).extractChannel(0).raw().toBuffer(),
+    enhance(rgb, w, h, up, Uint8Array.from(dist, (d, i) => (d > 0 || done[i] ? 1 : 0))),
+    sharp(solid, one).resize(W, H, { kernel: "cubic" }).blur(up > 2 ? 4.6 : up > 1 ? 3.8 : 1).extractChannel(0).raw().toBuffer(),
     sharp(shadow, one).resize(W, H, { kernel: "cubic" }).blur(1.2).extractChannel(0).raw().toBuffer(),
     sharp(thin, one).resize(W, H, { kernel: "cubic" }).blur(0.8).extractChannel(0).raw().toBuffer(),
   ]);

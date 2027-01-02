@@ -24,5 +24,11 @@ export default defineConfig({
   resolve: { alias: { "~": path.resolve(import.meta.dirname, "src") } },
   define: { __BUILD_YEAR__: JSON.stringify(String(new Date().getFullYear())) },
   build: { target: "es2022", chunkSizeWarningLimit: 1200 },
-  server: { port: 5173 },
+  server: {
+    port: 5173,
+    // Without this, running a build while the preview is open replaces 1,900 watched files and the preview keeps one and a half processor cores busy for good.
+    watch: { ignored: ["**/build/**", "**/photos/**", "**/_previous/**", "**/docs/**", "**/assets/**", "**/public/downloads/**"] },
+    // Ready before the first visit, so the first page does not wait for them.
+    warmup: { clientFiles: ["./src/root.tsx", "./src/routes/*.tsx"] },
+  },
 });

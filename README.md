@@ -39,15 +39,22 @@ To update later, build again and upload over the top. Old files in `assets/` can
 | --- | --- |
 | Phone, email, address, ABN, WhatsApp | `src/config/brand.ts` |
 | Claims waiting for approval (never shown) | `src/config/claims.ts` |
-| Products | `src/data/products.agri.ts`, `src/data/products.weighing.ts` |
-| Spec tables | `src/data/specs.agri.ts`, `src/data/specs.weighing.ts` |
+| Products | `src/data/products.agri.ts`, `.weighing.ts`, `.education.ts`, `.power.ts` |
+| Spec tables | `src/data/specs.agri.ts`, `.weighing.ts`, `.education.ts`, `.power.ts` |
+| Product types and ranges | `src/data/categories.ts` |
+| Drawings shown where there is no photo | `src/data/drawings.ts` |
 | Colours, type, spacing | top of `src/app.css` |
+| Product PDFs and catalogues | `npm run pdfs` (needs Chrome on this computer) |
 | Field and factory photos | `photos/`, then `npm run photos` |
 | Tab icon and sharing picture | `npm run icons` |
 | Home page sections | `src/components/home/` |
 | Where enquiries go | `submitEnquiry()` in `src/lib/enquiry.ts` |
 
-**Swap a product photo.** Put the new file at `photos/products/<same-name>.webp`, remove its line from `scripts/framing.json` if it has one, and run `npm run images -- --only=<same-name>`. The originals in `photos/products` are not published. Your file is kept; only the smaller sizes are remade. A plain white or grey background is cleared on the way (`scripts/cut-out.mjs`), so the product stands on the site's own colour. Where a maker's logo was removed, the site uses the copy in `photos/clean`, made by `node scripts/remove-logos.mjs` from `scripts/logos.json`; delete that copy when you put in a new photo. The makers' originals in `photos/products` are unchanged. Small photos are also doubled in size and lightly sharpened, but a large original always looks better: 1600 pixels wide or more is ideal.
+**Product PDFs and catalogues.** Each product has a PDF sheet and each product type has a catalogue. There is also a full one for agriculture, weighing, education and power control, and a complete one. All are in `public/downloads`. They are made from the same facts and photos as the site, so run `npm run pdfs` after you change a product or a photo, then build. Only the ones that changed are made again; `npm run pdfs -- --force` makes them all. Commit the files: Vercel has no Chrome to make them.
+
+**Swap a product photo.** Put the new file at `photos/products/<same-name>.webp`, remove its line from `scripts/framing.json` if it has one, and run `npm run images -- --only=<same-name>`. The originals in `photos/products` are not published. Your file is kept; only the smaller sizes are remade. A plain white or grey background is cleared on the way (`scripts/cut-out.mjs`), so the product stands on the site's own colour. Where a maker's logo was removed, the site uses the copy in `photos/clean`, made by `node scripts/remove-logos.mjs` from `scripts/logos.json`; delete that copy when you put in a new photo. The makers' originals in `photos/products` are unchanged. Small photos are also made two or three times larger, cleaned of noise and sharpened (`scripts/enhance.mjs`), but a large original always looks better: 1600 pixels wide or more is ideal.
+
+**Add a photo to a product that has none.** Put it at `photos/products/<name>.webp`, add `<name>` to the `client` list in `scripts/image-list.json`, and add `"image": "<name>"` to the product. Then run `npm run images -- --only=<name>` and `npm run pdfs`. If a photo shows a similar model and not this one, say so with `photoNote`.
 
 **Confirm an approval.** Set `tradeApproved`, `rcm`, `hazardousAreaCert` or `mainsVoltage` on that product. While any of them is `"unconfirmed"`, the page says "Ask us about Australian approvals".
 
@@ -57,6 +64,9 @@ To update later, build again and upload over the top. Old files in `assets/` can
 
 - ABN (`abn` in `brand.ts`; the footer shows it once filled in)
 - Relationship to the makers, FZ Evergreen Agro Tech and Weightec Automations, and their permission to sell under the DigiTech Australasia name. At the client's request the site's text names only DigiTech Australasia. The client confirmed in January 2027 that both makers agreed to their logos being removed from the product photos; keep that agreement in writing.
+- Education and power control (80 products, added January 2027 from the files the client sent). Still open: written permission from the makers of these products to sell them under the DigiTech Australasia name and to remove their logos from the photos. The client's own notes say the "DIGITECH" name on the robot, kit and machine photos was added by editing and is not proof of private-label equipment.
+- Photos of 16 training products and the cloud software, which show a drawing and "Photo to come". Thirteen more show a similar model or the line they belong to, and say so.
+- Artix-7 board: the maker's text calls it a Spartan-7, but its part number (XC7A35T) is an Artix-7, so the site says Artix-7. Spartan-6 Lite board: the files give two different pin counts, so the site gives none.
 - Whether to show the street address (`SHOW_STREET_ADDRESS` in `brand.ts`)
 - For every product: NMI trade approval, RCM, hazardous-area certification, mains voltage
 - Which Australian networks the 4G products work on
@@ -74,6 +84,8 @@ These are the makers' own photos. Only plain backgrounds were cleared.
 - Some devices show CE, FCC or RoHS marks. The site makes no such claim, but the marks are visible.
 - Several controllers carry a third brand, Supmeter, or its model numbers.
 - The hanging scale's app shows rupees.
+- Several training boards have "Make in India" printed on them, and the SPF controllers a CE mark.
+- Nine training photos are small (180 to 370 pixels wide): CNC milling simulator, hydraulic workstation, Industry 4.0 platform, mechatronics line, both PCB milling machines, plated through hole system, process trainer and welding simulator. They are not shown larger than they can bear. Larger originals would look better.
 
 ## Field and factory photos
 
@@ -103,16 +115,26 @@ The site follows the visitor's computer or phone setting. The switch in the head
 
 All motion is plain CSS that moves or fades finished pictures. There is no animation or 3D library. Visitors who ask for reduced motion see the same pages standing still.
 
-- `components/Header`: raised bar, menu words that roll over, product menu, light and dark switch. On phones, a row of pages under the bar that stays at the top while scrolling.
-- `components/home/Hero`: five real places, each with a product in front. Every four seconds a slanted orange edge sweeps across and uncovers the next place; the pictures themselves stand still. It has previous, pause and next buttons, stops while pointed at, and the product glides left and right with the mouse and lifts a little under it, without growing (the crane scale hangs on its chain and swings).
-- `components/home/Ranges`: farm and plant, one panel cut on a slant.
-- `components/home/Connected`: the showroom. Six real devices on round stands, one each for 4G, solar, digital scales, Bluetooth, touch screens and network. Pointing at one raises its stand.
+- `components/Header`: raised bar, menu words that roll over, light and dark switch. On phones, a row of pages under the bar that stays at the top while scrolling.
+- `components/ProductCard`: the description comes in word by word as the card is reached, and an orange line runs under it when the card is pointed at. Opening a product carries its picture to the product page, where the description slides out from behind it.
+- `components/Booklet`: one catalogue on `/catalogues`, drawn as a booklet.
+- `components/home/Hero`: seven places, each with a product in front. Every four seconds a slanted orange edge sweeps across and uncovers the next place; the pictures themselves stand still. It has previous, pause and next buttons, stops while pointed at, and the product glides left and right with the mouse and lifts a little under it, without growing (the crane scale hangs on its chain and swings).
+- `components/home/Path` and `pour.ts`: the weight demo. Grain pours into a bin, the bin bends a steel bar, a signal travels and a number climbs. It is labelled as a demo, runs only while on screen, and stands still for people who ask for less motion.
+- `components/home/Connected`: the showroom. Six real devices on round stands: 4G, solar, robotics, digital scales, power and network. Pointing at one raises its stand.
 - `data/tech.ts`: the technology in each product, from the makers' own figures. It feeds the home section, the labels on product cards, "Technology inside" on product pages and the filter. Only add what the maker states; a `?` marks an optional extra.
 - `components/Logo` and `logo-paths.json`: the company logo as outlines, with a light version for dark places. `npm run icons` draws the tab icons and the sharing picture from the same file.
 - `components/ProductPicker`: the product list in the enquiry form. Type to search, or scroll; works by mouse, touch and keyboard.
-- `components/home/Finder`: ten tiles, one for each thing you can measure.
-- `components/home/Shelf`: farm and plant products to browse with the arrows or by swiping.
-- `components/home/Season`: six stages of a crop as sheets that slide over each other every four seconds (`.sheet-time` in `app.css`), with a pause button; on phones, a row to swipe.
-- `components/home/Path` and `pour.ts`: a drawing you can play with. Grain pours into a bin, the bin bends a steel bar, a signal travels and a number climbs. It is labelled as a demo, runs only while on screen, stops with the Stop button and stands still for people who ask for less motion.
+- `components/home/Finder`: twelve tiles: ten things you can measure, plus training and power. Connected, Finder, Path and Shelf share one surface (`.sheet` in `app.css`), so the page reads as one.
+- `components/home/Shelf`: products for the classroom, switchboard, farm and plant, to browse with the arrows or by swiping.
 
 `_previous/` holds the first two designs. It is not built or uploaded and can be deleted.
+
+## Speed
+
+- `vite.config.ts` keeps the preview (`npm run dev`) from watching `build/` and the photo and PDF folders. Without it, a build made while the preview is open leaves it busy for good and every page slow.
+- The products page opens with 24 cards and adds six more at a time, well before they are reached (`batch` in `src/routes/products.tsx`).
+- The opening scenes fetch only the place on show and its neighbours (`got` in `components/home/Hero.tsx`).
+- `vercel.json` (Vercel) and `.htaccess` (cPanel) let browsers keep photos, fonts and code.
+- Judge speed on the finished site: `npm run build`, then `npm run preview`. The `dev` address always sends more, unpacked files.
+- Opening a product moves only its picture, from the card to its place (`carry` in `ProductCard.tsx`, the layout effect in `product.tsx`). The specifications and related products are added once it has landed. Do not go back to browser view transitions for this: they froze the page for 0.1 to 0.3 seconds.
+- While the first page opens, the parts below the screen are not laid out yet (`html:not([data-laid])` in `app.css`, lifted by `useRestOfPage` in `root.tsx`).

@@ -14,5 +14,21 @@
   "insect-trapper": [283,50,234,490],
   "gas-sensor": [195,50,409,490],
   "pocket-soil-sensor": [0,0,800,576],
-  "fertigation-controller": [30,160,560,640]
+  "fertigation-controller": [30,160,560,640],
+  "cobot-training-cell": [290,0,1020,660],
+  "electro-hydraulic-trainer-kit": [400,0,760,718],
+  "mobile-robots": [200,440,880,520],
+  "vfd-two-axis-plotter-kit": [15,35,480,550],
+  "servo-motor-drive-kit": [0,0,1010,815],
+  "cnc-mill": [620,30,660,800],
+  "mig-welding-robot-training-cell": [30,10,920,500],
+  "smart-factory": [60,50,1110,470],
+  "3d-printers": [20,10,1110,1340],
+  "handling-robot-training-cell": [60,60,980,790],
+  "cnc-milling-simulator": [50,20,180,155],
+  "pcb-milling-machine": [14,10,370,290],
+  "plated-through-hole": [0,0,226,228],
+  "micro-sp6lite": [14,4,740,590],
+  "micro-sp7": [12,6,1512,1010],
+  "micro-artix7": [14,18,744,640]
 }

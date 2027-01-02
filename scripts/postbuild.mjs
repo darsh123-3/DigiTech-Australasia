@@ -32,6 +32,14 @@ await fs.writeFile(`${out}/404.html`, missing);
 await fs.rm(`${out}/404`, { recursive: true });
 await fs.rm(`${out}/__spa-fallback.html`, { force: true });
 
+// Every PDF the pages offer must be there, and every product and type must have one.
+const pdfs = JSON.parse(await fs.readFile("src/data/downloads.generated.json", "utf8"));
+const listed = [...Object.values(pdfs.products), ...Object.values(pdfs.categories), ...Object.values(pdfs.full ?? {})];
+for (const { file } of listed) await fs.access(`${out}/downloads/${file}`).catch(() => { throw new Error(`downloads/${file} is missing. Run npm run pdfs`); });
+const products = (await fs.readdir(`${out}/products`, { withFileTypes: true })).filter((e) => e.isDirectory() && e.name !== "sizes").map((e) => e.name);
+const without = products.filter((slug) => !pdfs.products[slug]);
+if (without.length) console.warn(`postbuild: no PDF yet for ${without.length} products. Run npm run pdfs`);
+
 const urls = [];
 for await (const file of pages(out)) {
   const url = `/${path.relative(out, path.dirname(file)).replaceAll("\\", "/")}`;
@@ -100,4 +108,4 @@ AddDefaultCharset utf-8
   AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/javascript application/javascript application/json image/svg+xml application/xml
 </IfModule>
 `);
-console.log(`postbuild: ${urls.length} pages in the sitemap, 404.html and .htaccess written`);
+console.log(`postbuild: ${urls.length} pages in the sitemap, ${listed.length} PDFs, 404.html and .htaccess written`);

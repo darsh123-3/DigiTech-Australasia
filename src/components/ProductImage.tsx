@@ -2,6 +2,8 @@ import { memo } from "react";
 import manifest from "~/data/images.generated.json";
 
 type Info = { v: string; w: number; h: number; widths: number[]; edge: string | null; scene?: boolean };
+/** A small photo is never blown up until it blurs: this is the widest and tallest it may be shown, in pixels. */
+export const roomFor = (i: { w: number; h: number; widths: number[] }) => (i.w < 520 ? { w: Math.round(i.w * 1.7), h: Math.round(i.h * 1.7) } : undefined);
 const images = manifest as Record<string, Info>;
 /** v changes whenever the picture does, so a browser never shows an old saved copy. */
 const file = (name: string, width: number, ext: string) => `/products/sizes/${name}-${width}.${ext}?v=${images[name]!.v}`;
@@ -40,7 +42,7 @@ export const Picture = memo(function Picture({ name, alt, sizes, className = "",
         alt={alt}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
-        decoding={priority ? "sync" : "async"}
+        decoding="async"
         className={className}
         style={style}
       />
@@ -48,11 +50,12 @@ export const Picture = memo(function Picture({ name, alt, sizes, className = "",
   );
 });
 
-/** Neutral stand-in where no photo exists. Never an invented picture of a product. */
-export function NoPhoto({ name }: { name: string }) {
+/** Neutral stand-in where no photo exists: a plain drawing of the kind of thing it is, never an invented picture of the product. */
+export function NoPhoto({ name, drawing }: { name: string; drawing: string }) {
   return (
-    <div role="img" aria-label={`${name}: no photo yet`} className="grid h-full w-full place-items-center">
-      <span className="rounded-full border-2 border-dashed border-current/50 px-4 py-2 text-sm">Photo to come</span>
-    </div>
+    <span role="img" aria-label={`${name}: no photo yet`} className="no-photo">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><path d={drawing} /></svg>
+      <span>Photo to come</span>
+    </span>
   );
 }

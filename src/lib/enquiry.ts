@@ -1,6 +1,6 @@
 import { brand } from "~/config/brand";
 
-export type Want = "sense" | "weigh" | "control";
+export type Want = "sense" | "weigh" | "teach" | "control";
 export type Enquiry = { want?: Want; name: string; phone: string; postcode?: string; product?: string; message: string };
 
 export type EnquiryResult =

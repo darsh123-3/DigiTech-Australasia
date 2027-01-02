@@ -30,6 +30,10 @@ const words: [string, string][] = [
   ["Division", "The smallest step a scale shows. A scale reading 0.5 kg steps has a 0.5 kg division."],
   ["mV/V", "How much signal a load cell gives at full load for each volt you feed it."],
   ["IP67", "Two digits for sealing. The first is dust, the second is water. 67 means dust-tight and safe from brief immersion."],
+  ["PLC", "Programmable logic controller. The small, tough computer that runs a machine."],
+  ["Digital twin", "A copy of a machine in software that behaves like the real one, for testing and teaching."],
+  ["Power factor", "How much of the current you draw does useful work. 1 is perfect."],
+  ["kVAR", "The size of a capacitor bank: how much idle current it can cancel out."],
   ["Loss in weight", "Feeding a material by watching how fast its hopper gets lighter."],
 ];
 

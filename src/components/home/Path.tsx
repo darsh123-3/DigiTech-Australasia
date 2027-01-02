@@ -26,12 +26,12 @@ export function Path() {
     return () => p.stop();
   }, []);
   return (
-    <section aria-labelledby="path" className="wrap band">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
+    <section aria-labelledby="path" className="wrap sheet-part">
+      <div className="sheet-head">
         <h2 id="path" className="title">Watch a weight become data</h2>
         <Link to="/technology" className="more">See the technology <ArrowIcon /></Link>
       </div>
-      <div className="pour mt-7">
+      <div className="pour field-navy">
         <canvas ref={canvas} role="img" aria-label="Drawing: grain pours into a bin, the bin bends a steel bar under it, and a signal runs from the bar to a display." />
         <div className="pour-do">
           <button type="button" className="btn btn-main" onClick={() => { asked.current = true; pour.current?.pour(); }}>{pouring ? "Stop" : "Pour grain"}</button>
@@ -43,15 +43,10 @@ export function Path() {
         <div ref={screen} className="pour-screen">
           <p className="pour-kg" aria-hidden="true"><span ref={kg}>0.00</span> <small>kg</small></p>
           <div className="pour-bar" aria-hidden="true"><i ref={bar} /></div>
-          <p className="mt-3 text-[0.92rem] text-[#b9c8ec]">Demo, not a live reading</p>
+          <p className="mt-3 text-[0.92rem] text-quiet">Demo, not a live reading</p>
         </div>
         <p className="sr-only" aria-live="polite">{said}</p>
       </div>
-      <ol className="pour-steps">
-        <li><h3 className="subtitle">Sense</h3><p className="mt-1 text-quiet">A load cell feels the steel bend by a fraction of a millimetre. We drew the bend bigger, so you can see it.</p></li>
-        <li><h3 className="subtitle">Send</h3><p className="mt-1 text-quiet">Over the air from a far paddock, or down two wires across the plant. Pick a link and watch the signal change.</p></li>
-        <li><h3 className="subtitle">See</h3><p className="mt-1 text-quiet">A clear digital reading, on a screen in the plant or the phone in your hand.</p></li>
-      </ol>
     </section>
   );
 }

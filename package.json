@@ -14,6 +14,7 @@
     "images": "node scripts/fetch-images.mjs",
     "fonts": "node scripts/build-font.mjs",
     "photos": "node scripts/build-photos.mjs",
+    "pdfs": "node scripts/build-pdfs.mjs",
     "icons": "node scripts/build-icons.mjs",
     "check:content": "node scripts/check-content.mjs"
   },

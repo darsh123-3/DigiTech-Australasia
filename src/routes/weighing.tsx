@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link } from "react-router";
 import { EnquireBand } from "~/components/Enquire";
 import { ArrowIcon } from "~/components/icons";
@@ -6,6 +7,7 @@ import { DayDusk } from "~/components/Photo";
 import { Picture } from "~/components/ProductImage";
 import { ProductCard } from "~/components/ProductCard";
 import { pick, products, type Measure } from "~/data";
+import { useArrivals } from "~/lib/motion";
 import { breadcrumb, seo } from "~/lib/seo";
 
 export const meta = () =>
@@ -28,6 +30,8 @@ const places: Place[] = [
 
 export default function Weighing() {
   const cells = pick("shear-beam-load-cell", "s-type-load-cell", "pan-cake-load-cell", "single-point-load-cell", "button-type-load-cell", "bending-beam-load-cell");
+  const page = useRef<HTMLUListElement>(null);
+  useArrivals(page, "");
   return (
     <>
       <PageHero title="Intelligent weighing for any load" lead="On a floor, a hook or a belt, in a tank or in a pack. Choose where your load is, and see the technology that weighs it there." tone="hot"
@@ -62,7 +66,7 @@ export default function Weighing() {
       <section aria-labelledby="cells" className="bleed rounded-panel bg-panel-2">
         <div className="wrap grid gap-8 py-14 lg:grid-cols-12 lg:py-20">
           <div className="lg:col-span-4"><h2 id="cells" className="title">The sensor inside them all: a load cell</h2><p className="lead mt-4">Building your own machine? Start with the sensor and add the electronics you need.</p><Link to="/technology#load-cell" className="more mt-3">See how one works <ArrowIcon /></Link></div>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:col-span-8 lg:gap-x-5">{cells.map((p) => <li key={p.slug}><ProductCard product={p} showCategory={false} /></li>)}</ul>
+          <ul ref={page} className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:col-span-8 lg:gap-x-5">{cells.map((p) => <li key={p.slug}><ProductCard product={p} showCategory={false} /></li>)}</ul>
         </div>
       </section>
       <section aria-labelledby="controllers" className="wrap band grid items-center gap-x-12 gap-y-8 lg:grid-cols-12">
