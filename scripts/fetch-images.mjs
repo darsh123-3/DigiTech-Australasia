@@ -175,9 +175,10 @@ async function frame(file, [x, y, w, h], k) {
 /** The same pictures without the empty backdrop, for the opening of the home page. */
 const CLOSE = ["solenoid-valve", "4g-soil-sensor"];
 async function closeUp(name) {
-  const file = await finish(await cleared(name, cleaned(path.join(outDir, `${name}.webp`))), true);
+  const ready = path.join(root, `photos/ready/${name}.webp`); // made by retouch.mjs
+  const file = existsSync(ready) ? ready : await finish(await cleared(name, cleaned(path.join(outDir, `${name}.webp`))), true);
   const cut = await sharp(file).trim({ background: "#00000000", threshold: 40 }).png().toBuffer();
-  const { width, height } = await sharp(cut).metadata(), widths = [240, 480].filter((w) => w < width);
+  const { width, height } = await sharp(cut).metadata(), widths = [240, 480, 900].filter((w) => w < width * 0.8);
   widths.push(width);
   for (const w of widths) {
     await save(sharp(cut).resize({ width: w }).avif({ quality: 68, effort: 4 }), path.join(sizeDir, `${name}-close-${w}.avif`));

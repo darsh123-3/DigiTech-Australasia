@@ -1,7 +1,6 @@
 {"3d-printers-stand":[0,0,1,0.986],
 "4g-data-modem":[0.006,0.01,0.988,0.977],
-"4g-soil-sensor":[0.117,0.147,0.769,0.697],
-"4g-soil-sensor-close":[0,0,1,0.991],
+"4g-soil-sensor":[0.006,0.009,0.988,0.982],
 "apf-09y":[0.008,0.008,0.983,0.983],
 "barcode-label-printing-scales":[0.002,0.003,0.996,0.995],
 "belt-weighers":[0,0,0.981,1],

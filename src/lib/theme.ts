@@ -14,7 +14,7 @@ if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?
 var m=d.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"${BAR.dark}":"${BAR.light}";
 var o={"/about":["paddock","irrigator-dusk"],"/solutions/agriculture":["tractor","irrigator-dusk"],"/solutions/weighing":["silos","conveyor"]}[location.pathname];
 if(o){var n=o[t==="dark"?1:0],l=d.createElement("link");l.rel="preload";l.as="image";l.type="image/avif";l.fetchPriority="high";l.imageSizes="(min-width: 64rem) 46vw, 100vw";
-l.imageSrcset=[640,1024,1600,2200].map(function(w){return"/photos/"+n+"-"+w+".avif "+w+"w"}).join(", ");d.head.append(l)}})()`;
+l.imageSrcset=(n==="tractor"?[640,1024]:[640,1024,1600,2200]).map(function(w){return"/photos/"+n+"-"+w+".avif "+w+"w"}).join(", ");d.head.append(l)}})()`;
 
 const listen = (fn: () => void) => { addEventListener("themechange", fn); return () => removeEventListener("themechange", fn); };
 const now = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");

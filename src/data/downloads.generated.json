@@ -1,5 +1,5 @@
 {"products":{"weather-station":{"file":"digitech-australasia-weather-station.pdf","kb":203,"pages":1,"v":"2c6b62f1"},
-"4g-soil-sensor":{"file":"digitech-australasia-4g-soil-sensor.pdf","kb":263,"pages":1,"v":"e03cfc78"},
+"4g-soil-sensor":{"file":"digitech-australasia-4g-soil-sensor.pdf","kb":264,"pages":1,"v":"1454e647"},
 "online-checkweighers":{"file":"digitech-australasia-online-checkweighers.pdf","kb":236,"pages":1,"v":"23b16dca"},
 "belt-weighers":{"file":"digitech-australasia-belt-weighers.pdf","kb":277,"pages":1,"v":"80f48e89"},
 "multi-depth-soil-sensor":{"file":"digitech-australasia-multi-depth-soil-sensor.pdf","kb":201,"pages":1,"v":"60827c1f"},
@@ -173,7 +173,7 @@
 "power-factor-correction-system":{"file":"digitech-australasia-power-factor-correction-system.pdf","kb":187,"pages":1,"v":"8126f2f3"},
 "cloud-power-monitoring":{"file":"digitech-australasia-cloud-power-monitoring.pdf","kb":192,"pages":1,"v":"bf18e1d7"}},
 "categories":{"irrigation":{"file":"digitech-australasia-smart-irrigation-catalogue.pdf","kb":2218,"pages":8,"v":"651bd403"},
-"soil":{"file":"digitech-australasia-soil-sensors-catalogue.pdf","kb":1287,"pages":9,"v":"fe5b6454"},
+"soil":{"file":"digitech-australasia-soil-sensors-catalogue.pdf","kb":1288,"pages":9,"v":"c1e9435d"},
 "climate":{"file":"digitech-australasia-weather-and-climate-sensors-catalogue.pdf","kb":1148,"pages":9,"v":"28106afe"},
 "water-air":{"file":"digitech-australasia-water-and-gas-testing-catalogue.pdf","kb":510,"pages":5,"v":"e928ec8c"},
 "crop-livestock":{"file":"digitech-australasia-crop-and-livestock-catalogue.pdf","kb":802,"pages":6,"v":"f13cec16"},
@@ -212,9 +212,9 @@
 "pw-systems":{"file":"digitech-australasia-power-factor-systems-catalogue.pdf","kb":334,"pages":4,"v":"63b7504f"},
 "pw-monitoring":{"file":"digitech-australasia-scada-system-catalogue.pdf","kb":333,"pages":4,"v":"c350b09b"},
 "pw-modems":{"file":"digitech-australasia-data-modems-catalogue.pdf","kb":466,"pages":4,"v":"8cb7a67f"}},
-"full":{"agriculture":{"file":"digitech-australasia-full-agriculture-catalogue.pdf","kb":2948,"pages":30,"v":"57c3b447"},
+"full":{"agriculture":{"file":"digitech-australasia-full-agriculture-catalogue.pdf","kb":2948,"pages":30,"v":"cd442678"},
 "weighing":{"file":"digitech-australasia-full-weighing-catalogue.pdf","kb":5117,"pages":77,"v":"b2e7e4fa"},
 "education":{"file":"digitech-australasia-full-education-catalogue.pdf","kb":5743,"pages":81,"v":"ebfa6753"},
 "embedded":{"file":"digitech-australasia-full-embedded-catalogue.pdf","kb":4429,"pages":41,"v":"abdd2840"},
 "power":{"file":"digitech-australasia-full-power-control-catalogue.pdf","kb":1781,"pages":26,"v":"0fd5849a"},
-"all":{"file":"digitech-australasia-complete-catalogue.pdf","kb":17623,"pages":248,"v":"757b0f55"}}}
+"all":{"file":"digitech-australasia-complete-catalogue.pdf","kb":17623,"pages":248,"v":"d667436a"}}}

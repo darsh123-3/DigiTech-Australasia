@@ -13,7 +13,7 @@ import { CUTS } from "./stand.outlines.mjs";
 
 const root = path.resolve(import.meta.dirname, ".."), dir = path.join(root, "public/products/sizes"), manifestFile = path.join(root, "src/data/images.generated.json");
 const images = JSON.parse(await readFile(manifestFile, "utf8"));
-const only = process.argv[1]?.endsWith("stand.mjs") ? process.argv.slice(2) : [];
+const only = process.argv[1]?.endsWith("stand.mjs") ? process.argv.slice(2) : process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",") ?? [];
 const save = async (picture, out) => { const data = await picture.toBuffer(); for (let n = 1; ; n++) try { await writeFile(`${out}.part`, data); await rename(`${out}.part`, out); return data; } catch (e) { if (n > 12) throw e; await new Promise((ok) => setTimeout(ok, 120 * n)); } };
 /** One value for each pixel: how much of it the drawn shapes cover. */
 const shape = (d, i, W, H, soft) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${i.w} ${i.h}"><rect width="100%" height="100%" fill="#000"/>${d.trim().startsWith("<") ? d : `<path d="${d}" fill="#fff"/>`}</svg>`)).blur(soft).extractChannel(0).raw().toBuffer();
